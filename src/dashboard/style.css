@@ -102,7 +102,7 @@ th{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap;background
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:var(--hover)}
 .acct b{font-weight:500;word-break:break-all}
-.acct small{display:block;color:var(--mut)}
+.acct small,#gcTbl td small{display:block;color:var(--mut)}
 .chip{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin:2px 3px 2px 0;background:var(--card2)}
 [dir=rtl] .chip{margin:2px 0 2px 3px}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap}
@@ -153,6 +153,13 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 .switch input:checked::after{inset-inline-start:20px;background:var(--ink)}
 .switch input:focus-visible{outline:2px solid var(--acc-t);outline-offset:2px}
 input.num{width:84px}
+
+.chips.scroll{max-height:230px;overflow:auto;padding:2px}
+.chips label.hide{display:none}
+.chips label.legacy{border-color:var(--warn);color:var(--warn)}
+.chip.legacy{border-color:var(--warn);color:var(--warn)}
+.chip.more{background:transparent;color:var(--mut)}
+.toolbar .grow{flex:1;min-width:180px}
 
 /* ---- menu ---- */
 .menu{position:fixed;z-index:60;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--shadow);display:grid}

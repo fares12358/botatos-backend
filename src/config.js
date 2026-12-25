@@ -23,6 +23,7 @@ function getConfig(env = process.env) {
     extraGames: env.EXTRA_GAMES || '',
     integrityMode: String(env.INTEGRITY_MODE || 'enforce').toLowerCase() === 'off' ? 'off' : 'enforce',
     releaseKey: env.RELEASE_KEY || '',
+    gamesCatalogPath: env.GAMES_CATALOG_PATH || '',
     isProd: env.NODE_ENV === 'production' || !!env.VERCEL,
     
   };

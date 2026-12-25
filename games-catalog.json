@@ -1,0 +1,386 @@
+[
+ {
+  "id": 0,
+  "name": "World of Warcraft",
+  "slug": "wow",
+  "alias": "wow-power-leveling"
+ },
+ {
+  "id": 1,
+  "name": "Rocket League",
+  "slug": "rocketleague",
+  "alias": "rocket-league-boosting"
+ },
+ {
+  "id": 2,
+  "name": "Path of Exile",
+  "slug": "pathofexile",
+  "alias": "poe-boosting"
+ },
+ {
+  "id": 9,
+  "name": "RuneScape 3",
+  "slug": "runescape3",
+  "alias": "runescape-power-leveling"
+ },
+ {
+  "id": 10,
+  "name": "OSRS",
+  "slug": "osrs",
+  "alias": "osrs-power-leveling"
+ },
+ {
+  "id": 11,
+  "name": "Warframe",
+  "slug": "warframe",
+  "alias": "warframe-boosting"
+ },
+ {
+  "id": 14,
+  "name": "World of Warcraft Mists of Pandaria",
+  "slug": "worldofwarcraftmistsofpandaria",
+  "alias": "wow-mists-of-pandaria-classic-boosting"
+ },
+ {
+  "id": 16,
+  "name": "Fortnite",
+  "slug": "fortnite",
+  "alias": "fortnite-boosting"
+ },
+ {
+  "id": 17,
+  "name": "League of Legends",
+  "slug": "lol",
+  "alias": "league-of-legends-boosting"
+ },
+ {
+  "id": 18,
+  "name": "Clash of Clans",
+  "slug": "clashofclans",
+  "alias": "clash-of-clans-boosting"
+ },
+ {
+  "id": 19,
+  "name": "Escape from Tarkov",
+  "slug": "escapefromtarkov",
+  "alias": "escape-from-tarkov-power-leveling"
+ },
+ {
+  "id": 20,
+  "name": "Counter-Strike 2",
+  "slug": "cs2",
+  "alias": "cs2-boosting"
+ },
+ {
+  "id": 24,
+  "name": "Black Desert Online",
+  "slug": "blackdesertonline",
+  "alias": "bdo-power-leveling"
+ },
+ {
+  "id": 27,
+  "name": "Overwatch",
+  "slug": "overwatch2",
+  "alias": "overwatch-boosting-services"
+ },
+ {
+  "id": 32,
+  "name": "Valorant",
+  "slug": "valorant",
+  "alias": "valorant-boosting-services"
+ },
+ {
+  "id": 33,
+  "name": "Apex Legends",
+  "slug": "apex",
+  "alias": "apex-legends-boosting"
+ },
+ {
+  "id": 35,
+  "name": "Call of Duty",
+  "slug": "callofduty",
+  "alias": "call-of-duty-boosting"
+ },
+ {
+  "id": 37,
+  "name": "Rust",
+  "slug": "rust",
+  "alias": "rust-boosting"
+ },
+ {
+  "id": 39,
+  "name": "Genshin Impact",
+  "slug": "genshinimpact",
+  "alias": "genshin-impact-boosting"
+ },
+ {
+  "id": 43,
+  "name": "Dota 2",
+  "slug": "dota2",
+  "alias": "dota-2-boosting"
+ },
+ {
+  "id": 44,
+  "name": "Destiny 2",
+  "slug": "destiny2",
+  "alias": "destiny-2-boosting"
+ },
+ {
+  "id": 47,
+  "name": "Dead By Daylight",
+  "slug": "deadbydaylight",
+  "alias": "dead-by-daylight-boosting"
+ },
+ {
+  "id": 48,
+  "name": "Rainbow Six Siege X",
+  "slug": "rainbow6",
+  "alias": "r6-boosting"
+ },
+ {
+  "id": 52,
+  "name": "Clash Royale",
+  "slug": "clashroyale",
+  "alias": "clash-royale-boosting"
+ },
+ {
+  "id": 53,
+  "name": "League of Legends: Wild Rift",
+  "slug": "wildrift",
+  "alias": "lol-wild-rift-boosting"
+ },
+ {
+  "id": 55,
+  "name": "Mobile Legends",
+  "slug": "mobilelegends",
+  "alias": "mobile-legends-boosting"
+ },
+ {
+  "id": 56,
+  "name": "Brawl Stars",
+  "slug": "brawlstars",
+  "alias": "brawl-stars-boosting"
+ },
+ {
+  "id": 57,
+  "name": "Pokemon Go",
+  "slug": "pokemongo",
+  "alias": "pokemon-go-boosting"
+ },
+ {
+  "id": 61,
+  "name": "Minecraft",
+  "slug": "minecraft",
+  "alias": "minecraft-boosting"
+ },
+ {
+  "id": 70,
+  "name": "Roblox",
+  "slug": "roblox",
+  "alias": "roblox-boosting"
+ },
+ {
+  "id": 80,
+  "name": "War Thunder",
+  "slug": "warthunder",
+  "alias": "war-thunder-boosting"
+ },
+ {
+  "id": 92,
+  "name": "WoW Classic",
+  "slug": "wowclassic",
+  "alias": "wow-classic-boosting"
+ },
+ {
+  "id": 132,
+  "name": "Diablo 4",
+  "slug": "diablo4",
+  "alias": "diablo-4-boosting"
+ },
+ {
+  "id": 142,
+  "name": "EA Sports FC",
+  "slug": "easportsfc",
+  "alias": "ea-fc-boosting"
+ },
+ {
+  "id": 171,
+  "name": "Throne and Liberty",
+  "slug": "throneandliberty",
+  "alias": "throne-and-liberty-boosting"
+ },
+ {
+  "id": 198,
+  "name": "Teamfight Tactics",
+  "slug": "tft",
+  "alias": "tft-boosting"
+ },
+ {
+  "id": 202,
+  "name": "Blox Fruits",
+  "slug": "bloxfruits",
+  "alias": "blox-fruits-boosting"
+ },
+ {
+  "id": 210,
+  "name": "The First Descendant",
+  "slug": "thefirstdescendant",
+  "alias": "the-first-descendant-boosting"
+ },
+ {
+  "id": 212,
+  "name": "Anime Vanguards",
+  "slug": "animevanguards",
+  "alias": "anime-vanguards-boosting"
+ },
+ {
+  "id": 214,
+  "name": "Deadlock",
+  "slug": "deadlock",
+  "alias": "deadlock-boosting"
+ },
+ {
+  "id": 219,
+  "name": "Fisch",
+  "slug": "fisch",
+  "alias": "fisch-boosting"
+ },
+ {
+  "id": 220,
+  "name": "Path of Exile 2",
+  "slug": "pathofexile2",
+  "alias": "poe-2-boosting"
+ },
+ {
+  "id": 227,
+  "name": "Marvel Rivals",
+  "slug": "marvelrivals",
+  "alias": "marvel-rivals-boosting"
+ },
+ {
+  "id": 229,
+  "name": "Anime Adventures",
+  "slug": "animeadventures",
+  "alias": "anime-adventures-services"
+ },
+ {
+  "id": 233,
+  "name": "Delta Force",
+  "slug": "deltaforce",
+  "alias": "delta-force-boosting"
+ },
+ {
+  "id": 248,
+  "name": "Battlefield",
+  "slug": "battlefield",
+  "alias": "battlefield-boosting"
+ },
+ {
+  "id": 278,
+  "name": "DonutSMP",
+  "slug": "donutsmp",
+  "alias": "donut-smp-boosting-services"
+ },
+ {
+  "id": 319,
+  "name": "Arc Raiders",
+  "slug": "arcraiders",
+  "alias": "arc-raiders-boosting"
+ },
+ {
+  "id": 320,
+  "name": "Arena Breakout: Infinite",
+  "slug": "arenabreakoutinfinite",
+  "alias": "arena-breakout-infinite-boosting"
+ },
+ {
+  "id": 321,
+  "name": "Arena Breakout",
+  "slug": "arenabreakout",
+  "alias": "arena-breakout-boosting"
+ },
+ {
+  "id": 323,
+  "name": "Where Winds Meet",
+  "slug": "wherewindsmeet",
+  "alias": "where-winds-meet-boosting"
+ },
+ {
+  "id": 360,
+  "name": "Aion 2",
+  "slug": "aion2",
+  "alias": "aion-2-boosting"
+ },
+ {
+  "id": 411,
+  "name": "The Division 2",
+  "slug": "thedivision2",
+  "alias": "division-2-boosting"
+ },
+ {
+  "id": 414,
+  "name": "Forza Horizon 6",
+  "slug": "forzahorizon6",
+  "alias": "forza-horizon-6-boosting"
+ },
+ {
+  "id": 432,
+  "name": "VV: Ultimatum",
+  "slug": "vvultimatum",
+  "alias": "vv-ultimatum-services"
+ },
+ {
+  "id": 452,
+  "name": "Steal an Egg",
+  "slug": "stealanegg",
+  "alias": "steal-an-egg-services"
+ },
+ {
+  "id": 464,
+  "name": "Dungeon Quest Reborn",
+  "slug": "dungeonquestreborn",
+  "alias": "dungeon-quest-reborn-services"
+ },
+ {
+  "id": 474,
+  "name": "WARDOGS",
+  "slug": "wardogs",
+  "alias": "wardogs-boosting"
+ },
+ {
+  "id": 478,
+  "name": "Aniimo",
+  "slug": "aniimo",
+  "alias": "aniimo-boosting"
+ },
+ {
+  "id": 479,
+  "name": "World of Warcraft Forever",
+  "slug": "worldofwarcraftforever",
+  "alias": "wow-forever-boosting"
+ },
+ {
+  "id": 482,
+  "name": "Slayers 2",
+  "slug": "slayers2",
+  "alias": "slayers-2-services"
+ },
+ {
+  "id": 508,
+  "name": "ArcheAge Chronicles",
+  "slug": "archeagechronicles",
+  "alias": "archeage-chronicles-boosting"
+ },
+ {
+  "id": 515,
+  "name": "ROB RUN",
+  "slug": "robrun",
+  "alias": "rob-run-boosting"
+ },
+ {
+  "id": 539,
+  "name": "Anime Crusaders X",
+  "slug": "animecrusadersx",
+  "alias": "anime-crusaders-x-services"
+ }
+]

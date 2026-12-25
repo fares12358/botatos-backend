@@ -7,7 +7,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { catalog } = require('./games');
+const { buildCatalog, normEntry, seedFile, SLUG_RE } = require('./games');
 const { HEX64, VERSION, bundleHash, cleanFiles, diffFiles } = require('./integrity');
 
 const MIN = 60 * 1000;
@@ -26,8 +26,8 @@ class HttpError extends Error {
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 function createApp({ store, mailer, config }) {
-  const games = catalog(config.extraGames);
-  const gameIds = new Set(games.map((g) => g.id));
+  const catalogFile = config.gamesCatalogPath || seedFile(path.join(__dirname, '..'));
+  const getCatalog = async () => buildCatalog(await store.listGames(), catalogFile, config.extraGames);
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -83,10 +83,12 @@ function createApp({ store, mailer, config }) {
     return s;
   };
   const sameStore = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
-  const normGames = (v) => {
-    if (!Array.isArray(v) || v.length > 50) throw new HttpError(400, 'INVALID_INPUT', 'games must be an array');
+  // Account games are catalog slugs. Values already on the account stay valid even if the catalog no longer has them.
+  const normGames = async (v, existing = []) => {
+    if (!Array.isArray(v) || v.length > 500) throw new HttpError(400, 'INVALID_INPUT', 'games must be an array');
+    const cat = await getCatalog(); const had = new Set(existing);
     const out = [...new Set(v.map((g) => String(g).trim().toLowerCase()))];
-    for (const g of out) if (!gameIds.has(g)) throw new HttpError(400, 'INVALID_INPUT', `unknown game: ${g}`);
+    for (const g of out) if (!cat.bySlug.has(g) && !had.has(g)) throw new HttpError(400, 'INVALID_INPUT', `unknown game: ${g}`);
     return out;
   };
   // "YYYY-MM-DD" -> end of that day (UTC)
@@ -103,19 +105,27 @@ function createApp({ store, mailer, config }) {
     if (isExpired(u)) return new HttpError(403, 'SUBSCRIPTION_EXPIRED', 'Subscription has expired.');
     return null;
   }
-  const profile = (u) => ({
+  // games = slugs (as before); gameIds = Eldorado numeric ids derived from the catalog; gamesDetail for display.
+  const profileFor = async (u) => {
+    const cat = await getCatalog(); const slugs = u.games || [];
+    const det = slugs.map((s) => cat.bySlug.get(s)).filter((g) => g && g.id != null);
+    return {
     email: u.email,
     storeName: u.storeName,
-    games: u.games || [],
+    games: slugs,
+    gameIds: det.map((g) => g.id),
+    gamesDetail: det.map((g) => ({ id: g.id, slug: g.slug, name: g.name, alias: g.alias || null })),
     permanent: !!u.permanent,
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString(),
     serverTime: new Date().toISOString(),
-  });
-  const adminView = (u) => ({
+    };
+  };
+  const adminView = (u, cat) => ({
     id: u.id,
     email: u.email,
     storeName: u.storeName,
     games: u.games || [],
+    unknownGames: cat ? (u.games || []).filter((g) => !cat.bySlug.has(g)) : [],
     permanent: !!u.permanent,
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString().slice(0, 10),
     expired: isExpired(u),
@@ -257,7 +267,7 @@ function createApp({ store, mailer, config }) {
       });
     }
     await store.updateUser(u.id, { lastLoginAt: now });
-    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: profile(u) });
+    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: await profileFor(u) });
   }));
 
   // Heartbeat + entitlement check. Call on start and every few minutes; the bot must stop on any non-200.
@@ -274,7 +284,7 @@ function createApp({ store, mailer, config }) {
       await updateGate(b.integrity);
     } catch (e) { if (e instanceof HttpError && (e.code === 'ACCOUNT_BANNED' || e.code === 'UPDATE_REQUIRED')) await store.clearSession(user.id, sid); throw e; }
     await store.updateSessionIfSid(user.id, sid, { lastSeen: new Date(), ip: req.ip || '' });
-    res.json({ ok: true, profile: profile(user) });
+    res.json({ ok: true, profile: await profileFor(user) });
   }));
 
   ext.post('/refresh', limit('refresh-ip', 120, 15 * MIN, byIp), wrap(async (req, res) => {
@@ -291,7 +301,7 @@ function createApp({ store, mailer, config }) {
     const rt = newRefresh(sid);
     const ok = await store.updateSessionIfSid(u.id, sid, { refreshHash: rt.hash, refreshExpiresAt: refreshExpiry(), lastSeen: new Date() });
     if (!ok) throw new HttpError(401, 'SESSION_REPLACED', 'Session is no longer active.');
-    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: profile(u) });
+    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: await profileFor(u) });
   }));
 
   ext.post('/logout', wrap(async (req, res) => {
@@ -394,8 +404,8 @@ function createApp({ store, mailer, config }) {
 
   adm.use(adminAuth);
   adm.get('/me', (req, res) => res.json({ ok: true, email: config.adminEmail }));
-  adm.get('/meta', (req, res) => res.json({ ok: true, games, version: require('../package.json').version }));
-  adm.get('/users', wrap(async (req, res) => res.json({ ok: true, users: (await store.listUsers()).map(adminView) })));
+  adm.get('/meta', wrap(async (req, res) => res.json({ ok: true, games: (await getCatalog()).list, version: require('../package.json').version })));
+  adm.get('/users', wrap(async (req, res) => { const cat = await getCatalog(); res.json({ ok: true, users: (await store.listUsers()).map((u) => adminView(u, cat)) }); }));
 
   function applyExpiry(b, target) {
     if (b.permanent === true) { target.permanent = true; target.expiresAt = null; }
@@ -411,7 +421,7 @@ function createApp({ store, mailer, config }) {
       email: normEmail(b.email),
       passwordHash: await bcrypt.hash(checkPassword(b.password), 12),
       storeName: normStore(b.storeName),
-      games: normGames(b.games || []),
+      games: await normGames(b.games || []),
       permanent: false, expiresAt: null,
       disabled: false,
       note: typeof b.note === 'string' ? b.note.slice(0, 300) : '',
@@ -419,7 +429,7 @@ function createApp({ store, mailer, config }) {
     };
     if (b.permanent === undefined && b.expiresAt == null) throw new HttpError(400, 'INVALID_INPUT', 'Set permanent or expiresAt');
     applyExpiry(b, doc);
-    try { const u = await store.createUser(doc); res.status(201).json({ ok: true, user: adminView(u) }); }
+    try { const u = await store.createUser(doc); res.status(201).json({ ok: true, user: adminView(u, await getCatalog()) }); }
     catch (e) { if (e.code === 'DUP') throw new HttpError(409, 'EMAIL_EXISTS', 'An account with this email already exists.'); throw e; }
   }));
 
@@ -431,13 +441,13 @@ function createApp({ store, mailer, config }) {
     let kick = false;
     if (b.email !== undefined) { set.email = normEmail(b.email); kick = true; }
     if (b.storeName !== undefined) { set.storeName = normStore(b.storeName); kick = true; }
-    if (b.games !== undefined) set.games = normGames(b.games);
+    if (b.games !== undefined) set.games = await normGames(b.games, u.games || []);
     if (b.note !== undefined) set.note = String(b.note).slice(0, 300);
     if (b.disabled !== undefined) { set.disabled = !!b.disabled; if (b.disabled) kick = true; }
     if (b.password) { set.passwordHash = await bcrypt.hash(checkPassword(b.password), 12); set.passwordChangedAt = new Date(); unset.reset = ''; kick = true; }
     applyExpiry(b, set);
     if (kick) unset.activeSession = '';
-    try { const nu = await store.updateUser(u.id, set, unset); res.json({ ok: true, user: adminView(nu) }); }
+    try { const nu = await store.updateUser(u.id, set, unset); res.json({ ok: true, user: adminView(nu, await getCatalog()) }); }
     catch (e) { if (e.code === 'DUP' || e.code === 11000) throw new HttpError(409, 'EMAIL_EXISTS', 'An account with this email already exists.'); throw e; }
   }));
 
@@ -453,6 +463,48 @@ function createApp({ store, mailer, config }) {
     res.json({ ok: true });
   }));
 
+
+
+  // ----- games catalog (Eldorado game id + name + slug) -----
+  // seed: games-catalog.json (read-only file in the repo); entries added/edited here live in MongoDB and override the file.
+  async function putGameChecked(entry, { allowSameSlug = true } = {}) {
+    const cat = await getCatalog();
+    const sameSlug = cat.bySlug.get(entry.slug);
+    if (sameSlug && !allowSameSlug) throw new HttpError(409, 'GAME_EXISTS', 'A game with this slug already exists.');
+    const sameId = cat.byId.get(entry.id);
+    if (sameId && sameId.slug !== entry.slug) throw new HttpError(409, 'GAME_EXISTS', `Game id ${entry.id} already belongs to "${sameId.name}".`);
+    await store.putGame({ ...entry, createdAt: new Date() });
+    return { entry, updated: !!sameSlug };
+  }
+  const gameInput = (b) => {
+    const e = normEntry({ id: b.id, name: b.name, slug: b.slug, alias: b.alias });
+    if (!e) throw new HttpError(400, 'INVALID_INPUT', 'id must be a non-negative integer, name 1-80 chars, slug a-z0-9_- (2-32)');
+    return e;
+  };
+  adm.post('/games', wrap(async (req, res) => { const r = await putGameChecked(gameInput(req.body || {}), { allowSameSlug: false }); res.status(201).json({ ok: true, game: r.entry }); }));
+  adm.put('/games/:slug', wrap(async (req, res) => {
+    const slug = String(req.params.slug).toLowerCase(); const cat = await getCatalog();
+    if (!cat.bySlug.has(slug)) throw new HttpError(404, 'NOT_FOUND', 'No such game');
+    const cur = cat.bySlug.get(slug); const b = req.body || {};
+    const r = await putGameChecked(gameInput({ id: b.id !== undefined ? b.id : cur.id, name: b.name !== undefined ? b.name : cur.name, slug, alias: b.alias !== undefined ? b.alias : cur.alias }));
+    res.json({ ok: true, game: r.entry });
+  }));
+  adm.delete('/games/:slug', wrap(async (req, res) => {
+    if (!(await store.deleteGame(String(req.params.slug).toLowerCase()))) throw new HttpError(404, 'NOT_FOUND', 'Only games added in the dashboard can be deleted (file entries cannot)');
+    res.json({ ok: true });
+  }));
+  adm.post('/games/import', wrap(async (req, res) => {
+    const raw = Array.isArray(req.body) ? req.body : (req.body && req.body.games);
+    if (!Array.isArray(raw) || !raw.length || raw.length > 1000) throw new HttpError(400, 'INVALID_INPUT', 'send {games:[{id,name,slug?}]} (1-1000 entries)');
+    let added = 0, updated = 0; const skipped = [];
+    for (const item of raw) {
+      const e = normEntry(item || {});
+      if (!e) { skipped.push({ entry: item, reason: 'invalid' }); continue; }
+      try { const r = await putGameChecked(e); if (r.updated) updated++; else added++; }
+      catch (err) { if (err instanceof HttpError) skipped.push({ entry: e, reason: err.code }); else throw err; }
+    }
+    res.json({ ok: true, added, updated, skipped });
+  }));
 
   // ----- bans -----
   const banView = (u) => ({

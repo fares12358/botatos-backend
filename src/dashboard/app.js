@@ -33,7 +33,12 @@
       unbanned: 'تم فك الحظر', kept: 'تم الإبقاء على الحظر', noBans: 'لا توجد حسابات محظورة', noBansS: 'سيظهر هنا أي حساب يعدّل ملفات الإضافة.',
       history: 'السجل', evBan: 'حظر', evUnban: 'فك حظر', evKeep: 'إبقاء الحظر', newBan: 'حساب جديد تم حظره بسبب تعديل الملفات', kChanged: 'معدّل', kMissing: 'ناقص', kExtra: 'زائد',
       relVersion: 'الإصدار', relHash: 'البصمة', relFiles: 'الملفات', relDate: 'تاريخ التسجيل', regRelease: 'تسجيل إصدار', relHelp: 'ارفع أو الصق ملف dist/integrity.json الناتج عن npm run release.',
-      relNote: 'الإصدارات المسجّلة هي النسخ الرسمية. أي إصدار غير مسجّل يُرفض دخوله بدون حظر.', relDel: 'حذف', pTitle: 'فرض التحديث', pForce: 'فرض التحديث (منع الإصدارات القديمة)', pOlder: 'عدد الإصدارات القديمة المسموحة', pSaved: 'تم حفظ سياسة التحديث',
+      relNote: 'الإصدارات المسجّلة هي النسخ الرسمية. أي إصدار غير مسجّل يُرفض دخوله بدون حظر.', gamesView: 'قائمة الألعاب', gamesSub: 'ألعاب Eldorado (الاسم + المعرّف). الحسابات تختار منها الألعاب المسموحة.', gSearch: 'ابحث عن لعبة...', gSel: 'محدد', gShown: 'ظاهر',
+      gName: 'اسم اللعبة', gId: 'معرّف Eldorado (ID)', gSlug: 'الرمز (slug)', gAlias: 'الاسم المستعار في الرابط (اختياري)', gUsed: 'حسابات', gSource: 'المصدر',
+      gAdd: '+ إضافة لعبة', gImport: 'استيراد JSON', gAddT: 'إضافة لعبة', gEditT: 'تعديل اللعبة', gIdHelp: 'رقم اللعبة في Eldorado (قد يكون 0).', gSlugHelp: 'حروف إنجليزية صغيرة وأرقام. يُولَّد من الاسم ولا يمكن تغييره بعد الإنشاء.',
+      gSaved: 'تم حفظ اللعبة', gSrcFile: 'ملف', gSrcDb: 'مضافة', gSrcBoth: 'ملف + تعديل', gSrcLegacy: 'قديمة', gRemove: 'حذف', gRevert: 'إلغاء التعديل', gDelT: 'حذف اللعبة؟', gDelX: 'ستُحذف من القائمة. الحسابات التي تحملها تبقى بقيمة غير معروفة.',
+      gRevT: 'إلغاء التعديل؟', gRevX: 'ستعود اللعبة لقيمة الملف الأصلية.', gImportHelp: 'ارفع أو الصق قائمة JSON: [{ id, name, slug? }]. الموجود يتحدّث والجديد يُضاف.', gImported: 'تمت الإضافة', gUpdated: 'تحديث', gSkipped: 'تم تخطي',
+      gLegacy: 'غير موجودة في القائمة', gNoMatch: 'لا توجد ألعاب مطابقة', gNoMatchS: 'غيّر البحث أو أضف اللعبة.', gErrExists: 'اللعبة أو المعرّف موجود مسبقاً', gErrInvalid: 'تحقق من الاسم والمعرّف (رقم صحيح من 0)', relDel: 'حذف', pTitle: 'فرض التحديث', pForce: 'فرض التحديث (منع الإصدارات القديمة)', pOlder: 'عدد الإصدارات القديمة المسموحة', pSaved: 'تم حفظ سياسة التحديث',
       pOff: 'متوقف: كل الإصدارات المسجّلة تعمل.', pNone: 'لا توجد إصدارات مسجّلة بعد.', stLatest: 'الأحدث', stAllowed: 'مسموح', stBlocked: 'محظور من الدخول (يجب التحديث)', relDelT: 'حذف هذا الإصدار؟', relDelX: 'سيُرفض الدخول بهذا الإصدار (VERSION_UNKNOWN) حتى تسجّله من جديد.',
       relOk: 'تم تسجيل الإصدار', relSame: 'الإصدار مسجّل بنفس البصمة', relExists: 'هذا الإصدار مسجّل بملفات مختلفة. احذفه أولاً أو غيّر رقم الإصدار', relBadJson: 'JSON غير صالح', relEmptyT: 'لا توجد إصدارات مسجّلة', relEmptyS: 'سجّل أول إصدار رسمي قبل تفعيل الفحص.',
     },
@@ -68,7 +73,12 @@
       unbanned: 'Account unbanned', kept: 'Kept banned', noBans: 'No banned accounts', noBansS: 'Any account that modifies the extension files shows up here.',
       history: 'History', evBan: 'Banned', evUnban: 'Unbanned', evKeep: 'Kept banned', newBan: 'New account banned for modified files', kChanged: 'changed', kMissing: 'missing', kExtra: 'extra',
       relVersion: 'Version', relHash: 'Hash', relFiles: 'Files', relDate: 'Registered', regRelease: 'Register release', relHelp: 'Upload or paste dist/integrity.json produced by npm run release.',
-      relNote: 'Registered releases are the official builds. An unregistered version is refused without a ban.', relDel: 'Delete', pTitle: 'Forced update', pForce: 'Force update (block old versions)', pOlder: 'Allowed older versions', pSaved: 'Update policy saved',
+      relNote: 'Registered releases are the official builds. An unregistered version is refused without a ban.', gamesView: 'Games catalog', gamesSub: 'Eldorado games (name + id). Accounts pick their allowed games from here.', gSearch: 'Search games...', gSel: 'selected', gShown: 'shown',
+      gName: 'Game name', gId: 'Eldorado game ID', gSlug: 'Slug', gAlias: 'URL alias (optional)', gUsed: 'Accounts', gSource: 'Source',
+      gAdd: '+ Add game', gImport: 'Import JSON', gAddT: 'Add game', gEditT: 'Edit game', gIdHelp: 'The game number in Eldorado (can be 0).', gSlugHelp: 'Lowercase letters and digits. Generated from the name and fixed after creation.',
+      gSaved: 'Game saved', gSrcFile: 'File', gSrcDb: 'Added', gSrcBoth: 'File + edit', gSrcLegacy: 'Legacy', gRemove: 'Delete', gRevert: 'Revert edit', gDelT: 'Delete this game?', gDelX: 'It is removed from the catalog. Accounts holding it keep an unknown value.',
+      gRevT: 'Revert the edit?', gRevX: 'The game returns to its original file values.', gImportHelp: 'Upload or paste a JSON list: [{ id, name, slug? }]. Existing games are updated, new ones added.', gImported: 'Added', gUpdated: 'updated', gSkipped: 'skipped',
+      gLegacy: 'not in the catalog', gNoMatch: 'No matching games', gNoMatchS: 'Change the search or add the game.', gErrExists: 'Game or ID already exists', gErrInvalid: 'Check the name and ID (integer from 0)', relDel: 'Delete', pTitle: 'Forced update', pForce: 'Force update (block old versions)', pOlder: 'Allowed older versions', pSaved: 'Update policy saved',
       pOff: 'Off: every registered version works.', pNone: 'No releases registered yet.', stLatest: 'Latest', stAllowed: 'Allowed', stBlocked: 'Blocked (must update)', relDelT: 'Delete this release?', relDelX: 'Logins with this version are refused (VERSION_UNKNOWN) until you register it again.',
       relOk: 'Release registered', relSame: 'Already registered with the same hash', relExists: 'This version is registered with different files. Delete it first or bump the version', relBadJson: 'Invalid JSON', relEmptyT: 'No releases registered', relEmptyS: 'Register the first official release before enforcing the check.',
     },
@@ -79,7 +89,7 @@
   let lang = localStorage.getItem('lang') === 'en' ? 'en' : 'ar';
   let theme = localStorage.getItem('theme') || '';
   const t = (k) => T[lang][k] || k;
-  const S = { users: [], games: [], bans: [], unseen: 0, releases: null, events: [], view: 'all', q: '', game: '', sort: 'new', loaded: false, version: '' };
+  const S = { users: [], games: [], gcQ: '', users0: 0, bans: [], unseen: 0, releases: null, events: [], view: 'all', q: '', game: '', sort: 'new', loaded: false, version: '' };
   let editingId = null, menuFor = null, pollTimer = null;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -108,11 +118,12 @@
   function fillGameFilter() {
     const s = $('gameFilter'); s.textContent = '';
     const a = el('option', '', t('gAll')); a.value = ''; s.append(a);
-    S.games.forEach((g) => { const o = el('option', '', g.name); o.value = g.id; s.append(o); });
+    S.games.forEach((g) => { const o = el('option', '', g.name); o.value = g.slug; s.append(o); });
     s.value = S.game;
   }
 
   // ---------- helpers ----------
+  const gameName = (slug) => { const g = S.games.find((x) => x.slug === slug); return g ? g.name : slug; };
   const endMs = (u) => (u.expiresAt ? Date.parse(u.expiresAt + 'T23:59:59.999Z') : null);
   const daysLeft = (u) => { const e = endMs(u); return e == null ? null : Math.floor((e - Date.now()) / DAY); };
   const isOnline = (u) => !!(u.device && u.device.lastSeen && Date.now() - Date.parse(u.device.lastSeen) < ONLINE_MS);
@@ -199,8 +210,8 @@
   function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
 
   // ---------- render ----------
-  const VIEWS = [['all', 'all'], ['online', 'online'], ['soon', 'soon'], ['expired', 'expired'], ['off', 'disabledV'], ['bans', 'bans'], ['releases', 'releases']];
-  const isAcctView = () => S.view !== 'bans' && S.view !== 'releases';
+  const VIEWS = [['all', 'all'], ['online', 'online'], ['soon', 'soon'], ['expired', 'expired'], ['off', 'disabledV'], ['bans', 'bans'], ['releases', 'releases'], ['games', 'gamesView']];
+  const isAcctView = () => S.view !== 'bans' && S.view !== 'releases' && S.view !== 'games';
   function matchView(u, v) {
     if (v === 'all') return true;
     if (v === 'online') return isOnline(u);
@@ -210,7 +221,7 @@
   function render() {
     const us = S.users;
     const counts = {}; VIEWS.forEach(([v]) => { counts[v] = us.filter((u) => matchView(u, v)).length; });
-    counts.bans = S.bans.length; counts.releases = S.releases ? S.releases.length : '';
+    counts.bans = S.bans.length; counts.games = S.games.length; counts.releases = S.releases ? S.releases.length : '';
     $('ver').textContent = S.version ? 'v' + S.version : '';
     // nav
     const nav = $('nav'); nav.textContent = '';
@@ -219,16 +230,17 @@
       b.append(el('span', '', t(k)), el('span', 'n' + ((v === 'soon' && counts[v]) || (v === 'bans' && S.unseen) ? ' alert' : ''), v === 'releases' && counts[v] === '' ? '·' : nfmt(counts[v])));
       b.onclick = () => { S.view = v; if (v === 'bans') { seenPosted = false; S.eventsLoaded = false; } render(); };
       nav.append(b);
-      if (v === 'off') nav.append(el('hr'));
+      if (v === 'off' || v === 'releases') nav.append(el('hr'));
     });
     $('pageTitle').textContent = t(VIEWS.find(([v]) => v === S.view)[1]);
-    $('pageSub').textContent = S.view === 'bans' ? t('banSub') : S.view === 'releases' ? t('relNote') : t('subAll');
+    $('pageSub').textContent = S.view === 'bans' ? t('banSub') : S.view === 'releases' ? t('relNote') : S.view === 'games' ? t('gamesSub') : t('subAll');
     const acct = isAcctView();
     ['stats', 'acctPanel'].forEach((id) => $(id).classList.toggle('hidden', !acct));
-    $('bansPanel').classList.toggle('hidden', S.view !== 'bans'); $('relPanel').classList.toggle('hidden', S.view !== 'releases');
+    $('bansPanel').classList.toggle('hidden', S.view !== 'bans'); $('relPanel').classList.toggle('hidden', S.view !== 'releases'); $('gamesPanel').classList.toggle('hidden', S.view !== 'games');
     $('newBtn').classList.toggle('hidden', !acct); document.querySelector('.search').classList.toggle('hidden', !acct);
     if (S.view === 'bans') { renderBans(); return; }
     if (S.view === 'releases') { renderReleases(); return; }
+    if (S.view === 'games') { renderGames(); return; }
     // stats
     const st = $('stats'); st.textContent = '';
     const act = us.filter((u) => statusOf(u) === 'active' || statusOf(u) === 'soon').length;
@@ -267,7 +279,12 @@
     const c1 = cell(t('account'), 'acct'); c1.append(el('b', '', u.email)); if (u.note) c1.append(el('small', '', u.note));
     const c2 = cell(t('store')); c2.append(el('span', '', u.storeName));
     const c3 = cell(t('games'));
-    const gw = el('div'); if (u.games.length) u.games.forEach((g) => gw.append(el('span', 'chip', g))); else gw.append(el('span', 'mut', '—')); c3.append(gw);
+    const gw = el('div');
+    if (u.games.length) {
+      u.games.slice(0, 4).forEach((g) => gw.append(el('span', 'chip' + (u.unknownGames.includes(g) ? ' legacy' : ''), gameName(g))));
+      if (u.games.length > 4) { const mo = el('span', 'chip more', '+' + nfmt(u.games.length - 4)); mo.title = u.games.map(gameName).join(', '); gw.append(mo); }
+    } else gw.append(el('span', 'mut', '—'));
+    c3.append(gw);
     const c4 = cell(t('sub')); const s = subText(u); const sw = el('div');
     sw.append(el('div', '', s.main)); if (s.sub) sw.append(el('small', 'left ' + s.cls, s.sub)); c4.append(sw);
     const c5 = cell(t('device')); const dv = el('div', 'dev');
@@ -334,7 +351,7 @@
   function showCreds(u, password, title) {
     $('kTitle').textContent = title;
     const box = $('kBox'); box.textContent = '';
-    const rows = [[t('kEmail'), u.email, 'mono'], [t('kPass'), password, 'mono'], [t('kStore'), u.storeName, ''], [t('kGames'), u.games.join(', ') || '—', ''],
+    const rows = [[t('kEmail'), u.email, 'mono'], [t('kPass'), password, 'mono'], [t('kStore'), u.storeName, ''], [t('kGames'), u.games.map(gameName).join(', ') || '—', ''],
       [t('kSub'), u.permanent ? t('permanent') : u.expiresAt, '']];
     rows.forEach(([k, v, c]) => { box.append(el('dt', '', k), el('dd', c, v)); });
     const txt = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
@@ -373,7 +390,16 @@
     const inp = form().elements[name]; if (inp && inp.closest) { const f = inp.closest('.field'); if (f) f.classList.toggle('bad', !!msg); }
   }
   function syncSub() { const perm = subtype() === 'perm'; $('dateRow').classList.toggle('hidden', perm); }
-  function syncGameHint() { $('gameHint').textContent = $('gameBox').querySelector('input:checked') ? '' : t('noGames'); }
+  function syncGameHint() {
+    const n = $('gameBox').querySelectorAll('input:checked').length;
+    $('gameHint').textContent = n ? '' : t('noGames');
+    $('gCount').textContent = `${nfmt(n)} ${t('gSel')} · ${nfmt($('gameBox').querySelectorAll('label:not(.hide)').length)} ${t('gShown')}`;
+  }
+  function filterGames() {
+    const q = $('gSearch').value.trim().toLowerCase();
+    $('gameBox').querySelectorAll('label').forEach((l) => l.classList.toggle('hide', !!q && !l.dataset.q.includes(q)));
+    syncGameHint();
+  }
   function openForm(u) {
     editingId = u ? u.id : null; closeMenu();
     $('dTitle').textContent = u ? t('editTitle') : t('createTitle');
@@ -384,11 +410,13 @@
     const perm = u ? u.permanent : false;
     form().querySelector('input[value=perm]').checked = perm; form().querySelector('input[value=date]').checked = !perm;
     x.expiresAt.value = u && u.expiresAt ? u.expiresAt : ymd(Date.now() + 30 * DAY);
-    const box = $('gameBox'); box.textContent = '';
-    S.games.forEach((g) => {
-      const l = el('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.value = g.id; c.checked = !!(u && u.games.includes(g.id));
-      c.onchange = syncGameHint; l.append(c, el('span', '', g.name)); box.append(l);
-    });
+    const box = $('gameBox'); box.textContent = ''; $('gSearch').value = '';
+    const add = (slug, name, legacy) => {
+      const l = el('label', legacy ? 'legacy' : ''); const c = document.createElement('input'); c.type = 'checkbox'; c.value = slug; c.checked = !!(u && u.games.includes(slug));
+      c.onchange = syncGameHint; l.dataset.q = (name + ' ' + slug).toLowerCase(); l.append(c, el('span', '', legacy ? `${name} (${t('gLegacy')})` : name)); box.append(l);
+    };
+    if (u) u.unknownGames.forEach((g) => add(g, g, true));
+    S.games.forEach((g) => add(g.slug, g.name, false));
     ['email', 'password', 'storeName', 'expiresAt'].forEach((n) => setErr(n, ''));
     $('formErr').textContent = ''; syncSub(); syncGameHint();
     $('drawer').showModal(); x.email.focus();
@@ -426,8 +454,9 @@
   form().querySelectorAll('input[name=subtype]').forEach((r) => r.addEventListener('change', syncSub));
   form().querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => { form().elements.expiresAt.value = ymd(Date.now() + Number(b.dataset.add) * DAY); setErr('expiresAt', ''); }; });
   $('genBtn').onclick = () => { form().elements.password.value = genPw(); setErr('password', ''); };
-  $('gAll').onclick = () => { $('gameBox').querySelectorAll('input').forEach((c) => { c.checked = true; }); syncGameHint(); };
-  $('gNone').onclick = () => { $('gameBox').querySelectorAll('input').forEach((c) => { c.checked = false; }); syncGameHint(); };
+  $('gAll').onclick = () => { $('gameBox').querySelectorAll('label:not(.hide) input').forEach((c) => { c.checked = true; }); syncGameHint(); };
+  $('gNone').onclick = () => { $('gameBox').querySelectorAll('label:not(.hide) input').forEach((c) => { c.checked = false; }); syncGameHint(); };
+  $('gSearch').addEventListener('input', filterGames);
   $('cancelBtn').onclick = () => $('drawer').close();
   $('dClose').onclick = () => $('drawer').close();
   $('drawer').addEventListener('click', (e) => { if (e.target === $('drawer')) $('drawer').close(); });
@@ -542,6 +571,70 @@
       const r = await api('POST', '/releases', { version: body.version, hash: body.hash, files: body.files });
       $('relDlg').close(); toast(r.created ? t('relOk') : t('relSame')); S.releases = null; render();
     } catch (e) { $('relErr').textContent = e.code === 'VERSION_EXISTS' ? t('relExists') : e.message; }
+  });
+
+
+  // ---------- games catalog ----------
+  function renderGames() {
+    const q = S.gcQ.trim().toLowerCase();
+    const used = {}; S.users.forEach((u) => u.games.forEach((g) => { used[g] = (used[g] || 0) + 1; }));
+    const list = S.games.filter((g) => !q || (g.name + ' ' + g.slug + ' ' + g.id + ' ' + (g.alias || '')).toLowerCase().includes(q));
+    $('gcCount').textContent = `${nfmt(list.length)} / ${nfmt(S.games.length)}`;
+    const b = $('gcRows'); b.textContent = '';
+    $('gcEmpty').classList.toggle('hidden', !!list.length); $('gcTbl').classList.toggle('hidden', !list.length);
+    if (!list.length) { const e = $('gcEmpty'); e.textContent = ''; e.append(el('b', '', t('gNoMatch')), el('span', '', t('gNoMatchS'))); }
+    list.forEach((g) => {
+      const tr = el('tr');
+      const c1 = cell(t('gName')); c1.append(el('b', '', g.name)); if (g.alias) c1.append(el('small', 'mut mono', g.alias));
+      const c2 = cell(t('gId')); c2.append(el('span', 'mono', g.id == null ? '—' : String(g.id)));
+      const c3 = cell(t('gSlug')); c3.append(el('span', 'mono', g.slug));
+      const c4 = cell(t('gUsed')); c4.append(el('span', '', nfmt(used[g.slug] || 0)));
+      const c5 = cell(t('gSource')); c5.append(el('span', 'badge off', { file: t('gSrcFile'), db: t('gSrcDb'), both: t('gSrcBoth'), legacy: t('gSrcLegacy') }[g.src] || ''));
+      const c6 = cell(t('actions'), 'acts-cell'); const a = el('div', 'acts');
+      const be = el('button', 'btn small', t('edit')); be.type = 'button'; be.onclick = () => openGame(g);
+      a.append(be);
+      if (g.src === 'db' || g.src === 'both') { const bd = el('button', 'btn small danger', g.src === 'both' ? t('gRevert') : t('gRemove')); bd.type = 'button'; bd.onclick = () => delGame(g); a.append(bd); }
+      c6.append(a); tr.append(c1, c2, c3, c4, c5, c6); b.append(tr);
+    });
+  }
+  let editingGame = null; let slugTouched = false;
+  const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 32);
+  function openGame(g) {
+    editingGame = g || null; slugTouched = !!g;
+    $('gdTitle').textContent = g ? t('gEditT') : t('gAddT');
+    $('gdName').value = g ? g.name : ''; $('gdId').value = g && g.id != null ? g.id : ''; $('gdSlug').value = g ? g.slug : ''; $('gdSlug').disabled = !!g;
+    $('gdAlias').value = g && g.alias ? g.alias : ''; $('gdErr').textContent = ''; $('gameDlg').showModal(); $('gdName').focus();
+  }
+  $('gdName').addEventListener('input', () => { if (!slugTouched) $('gdSlug').value = slugOf($('gdName').value); });
+  $('gdSlug').addEventListener('input', () => { slugTouched = true; });
+  $('gcAdd').onclick = () => openGame(null);
+  $('gdCancel').onclick = () => $('gameDlg').close();
+  $('gcSearch').oninput = (e) => { S.gcQ = e.target.value; renderGames(); };
+  $('gameForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); $('gdErr').textContent = '';
+    const body = { name: $('gdName').value.trim(), id: $('gdId').value === '' ? null : Number($('gdId').value), slug: $('gdSlug').value.trim().toLowerCase(), alias: $('gdAlias').value.trim() };
+    if (!body.name || !Number.isInteger(body.id) || body.id < 0) { $('gdErr').textContent = t('gErrInvalid'); return; }
+    if (!body.alias) delete body.alias; if (!body.slug) delete body.slug;
+    try {
+      if (editingGame) await api('PUT', `/games/${encodeURIComponent(editingGame.slug)}`, body); else await api('POST', '/games', body);
+      $('gameDlg').close(); toast(t('gSaved')); await load(true);
+    } catch (e) { $('gdErr').textContent = e.code === 'GAME_EXISTS' ? t('gErrExists') : e.code === 'INVALID_INPUT' ? t('gErrInvalid') : e.message; }
+  });
+  async function delGame(g) {
+    const rev = g.src === 'both';
+    if (!(await confirmBox(rev ? t('gRevT') : t('gDelT'), (rev ? t('gRevX') : t('gDelX')) + '\n' + g.name, rev ? t('gRevert') : t('gRemove'), !rev))) return;
+    try { await api('DELETE', `/games/${encodeURIComponent(g.slug)}`); toast(t('deleted')); await load(true); } catch (e) { toast(e.message, true); }
+  }
+  $('gcImport').onclick = () => { $('gimpText').value = ''; $('gimpFile').value = ''; $('giErr').textContent = ''; $('gimpDlg').showModal(); };
+  $('giCancel').onclick = () => $('gimpDlg').close();
+  $('gimpFile').onchange = async (e) => { const f = e.target.files[0]; if (f) $('gimpText').value = await f.text(); };
+  $('gimpForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); $('giErr').textContent = '';
+    let body; try { body = JSON.parse($('gimpText').value); } catch (e) { $('giErr').textContent = t('relBadJson'); return; }
+    try {
+      const r = await api('POST', '/games/import', Array.isArray(body) ? { games: body } : body);
+      $('gimpDlg').close(); toast(`${t('gImported')} ${nfmt(r.added)} · ${t('gUpdated')} ${nfmt(r.updated)}` + (r.skipped.length ? ` · ${t('gSkipped')} ${nfmt(r.skipped.length)}` : ''), r.skipped.length > 0); await load(true);
+    } catch (e) { $('giErr').textContent = e.message; }
   });
 
   // ---------- chrome ----------

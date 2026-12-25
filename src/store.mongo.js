@@ -32,6 +32,7 @@ function createMongoStore(cfg) {
   const users = async () => (await connect(cfg)).collection('users');
   const rate = async () => (await connect(cfg)).collection('rate');
   const releases = async () => (await connect(cfg)).collection('releases');
+  const gamesC = async () => (await connect(cfg)).collection('games');
   const settingsC = async () => (await connect(cfg)).collection('settings');
   const events = async () => (await connect(cfg)).collection('events');
 
@@ -98,6 +99,9 @@ function createMongoStore(cfg) {
     async listReleases() { return (await (await releases()).find({}).sort({ createdAt: -1 }).toArray()).map(out); },
     async findActiveBanByStore(lower) { return out(await (await users()).findOne({ 'banned.active': true, 'banned.storeNameLower': lower })); },
     async listBanned() { return (await (await users()).find({ 'banned.active': true }).sort({ 'banned.at': -1 }).toArray()).map(out); },
+    async listGames() { return (await (await gamesC()).find({}).toArray()).map(out); },
+    async putGame(doc) { await (await gamesC()).updateOne({ _id: doc.slug }, { $set: doc }, { upsert: true }); return doc; },
+    async deleteGame(slug) { return (await (await gamesC()).deleteOne({ _id: slug })).deletedCount === 1; },
     async getSettings() { return (await (await settingsC()).findOne({ _id: 'main' })) || {}; },
     async setSettings(set) { await (await settingsC()).updateOne({ _id: 'main' }, { $set: set }, { upsert: true }); return this.getSettings(); },
     async addEvent(doc) { await (await events()).insertOne({ ...doc }); return doc; },

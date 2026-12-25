@@ -71,6 +71,6 @@ test('dashboard files are served', async () => {
 test('meta returns games and the dashboard version', async () => {
   const c = setup(); const a = await adminAgent(c);
   const r = await a.get('/admin/api/meta').expect(200);
-  assert.ok(r.body.games.some((g) => g.id === 'lol'));
+  assert.ok(r.body.games.some((g) => g.slug === 'lol'));
   assert.match(r.body.version, /^\d+\.\d+\.\d+$/);
 });

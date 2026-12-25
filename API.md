@@ -63,8 +63,20 @@ The admin can switch "Force update" on (dashboard > Releases) and set "allowed o
 A version outside the allowed set gets **403 `UPDATE_REQUIRED`** at login and at `/api/auth/session` (the session is ended), body: `{ ok:false, code:"UPDATE_REQUIRED", message, version, latest, minVersion }`. It never bans. Order of checks: ban state, integrity (a modified old version is still banned, an unregistered one gets `VERSION_UNKNOWN`), then the update policy.
 On `UPDATE_REQUIRED` the extension must stop the bot, clear tokens, and tell the user to update to `latest` (do not retry in a loop). Admin API: `GET /admin/api/releases` (also returns `policy` and each release `state`: latest / allowed / blocked), `PUT /admin/api/settings {forceUpdate?: bool, allowedOlder?: 0-50}`.
 
+## Games catalog and `gameIds`
+The catalog is the list of Eldorado boosting games: `{ id (Eldorado game id, number, 0 is valid), name, slug, alias? }`. Source: `games-catalog.json` in the backend folder (read-only seed, shipped with the deploy) plus games the admin adds/edits in the dashboard (stored in MongoDB, they override the file by slug). Dashboard > "Games catalog": search, add (name + id), edit, import a JSON list.
+An account's allowed games are stored as **slugs** (so old accounts such as `lol` keep working with no migration). `profile` in the login, `/api/auth/session` and `/api/auth/refresh` answers contains:
+```json
+"games": ["lol", "cs2"],
+"gameIds": [17, 20],
+"gamesDetail": [{ "id": 17, "slug": "lol", "name": "League of Legends", "alias": "league-of-legends-boosting" }]
+```
+- `gameIds` (numbers) come from the catalog for every allowed slug the catalog knows. A slug the catalog does not know (old value) stays in `games` and has no id: use the slug fallback only for that case.
+- The extension must match by `gameIds` and refuse to add or run any game whose id is not listed. When the admin removes a game from an account, the next `/api/auth/session` answer has a shorter `gameIds`: the extension forces that game offline (it must not run it).
+- Admin API: `GET /admin/api/meta` (catalog list), `POST /admin/api/games {id, name, slug?, alias?}`, `PUT /admin/api/games/:slug`, `DELETE /admin/api/games/:slug` (removes the dashboard entry or edit only), `POST /admin/api/games/import {games:[...]}`.
+
 ## Games
-Ids: `lol, tft, wildrift, valorant, cs2, dota2, overwatch2, apex, rocketleague, wow, fortnite, rainbow6, marvelrivals, mobilelegends` (+ `EXTRA_GAMES` env). The extension must refuse to add/activate any game not in `profile.games`.
+The valid slugs are the catalog's (see above). The old fixed list (`lol, tft, ...`) is only a fallback when there is no catalog at all. The extension must refuse to add or run any game not allowed by the account (`profile.gameIds`; slug fallback only when `gameIds` is missing).
 
 ## Admin (dashboard only, not for the extension)
 `/admin` (HTML), `/admin/api/*` with httpOnly cookie + header `X-Requested-With: dashboard`.

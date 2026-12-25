@@ -96,6 +96,22 @@
       <div class="panel"><ul id="histList" class="hist"></ul></div>
     </section>
 
+    <section id="gamesPanel" class="panel hidden">
+      <div class="toolbar">
+        <input id="gcSearch" type="search" class="grow" data-i18n-ph="gSearch" data-i18n-aria="gSearch" autocomplete="off">
+        <span class="mut" id="gcCount"></span>
+        <button class="btn small" id="gcImport" data-i18n="gImport"></button>
+        <button class="btn primary small" id="gcAdd" data-i18n="gAdd"></button>
+      </div>
+      <div class="tablewrap">
+        <table id="gcTbl">
+          <thead><tr><th data-i18n="gName"></th><th data-i18n="gId"></th><th data-i18n="gSlug"></th><th data-i18n="gUsed"></th><th data-i18n="gSource"></th><th><span class="sr" data-i18n="actions"></span></th></tr></thead>
+          <tbody id="gcRows"></tbody>
+        </table>
+        <div id="gcEmpty" class="empty hidden"></div>
+      </div>
+    </section>
+
     <section id="relPanel" class="panel hidden">
       <div class="policy">
         <h2 data-i18n="pTitle"></h2>
@@ -155,7 +171,9 @@
           <button type="button" class="btn ghost small" id="gAll" data-i18n="selectAll"></button>
           <button type="button" class="btn ghost small" id="gNone" data-i18n="selectNone"></button>
         </div>
-        <div id="gameBox" class="chips"></div>
+        <input id="gSearch" type="search" data-i18n-ph="gSearch" data-i18n-aria="gSearch" autocomplete="off">
+        <div id="gameBox" class="chips scroll"></div>
+        <small class="hint" id="gCount"></small>
         <small class="hint" id="gameHint"></small>
       </fieldset>
 
@@ -228,6 +246,38 @@
     <div class="row end">
       <button type="button" class="btn" id="relCancel" data-i18n="cancel"></button>
       <button class="btn primary" data-i18n="regRelease"></button>
+    </div>
+  </form>
+</dialog>
+
+
+<!-- ============ Add / edit game ============ -->
+<dialog id="gameDlg" class="modal" aria-labelledby="gdTitle">
+  <form id="gameForm" class="m-body" novalidate>
+    <h2 id="gdTitle"></h2>
+    <div class="field"><label for="gdName" data-i18n="gName"></label><input id="gdName" maxlength="80" autocomplete="off"></div>
+    <div class="field"><label for="gdId" data-i18n="gId"></label><input id="gdId" type="number" min="0" step="1" inputmode="numeric" dir="ltr"><small class="hint" data-i18n="gIdHelp"></small></div>
+    <div class="field"><label for="gdSlug" data-i18n="gSlug"></label><input id="gdSlug" maxlength="32" dir="ltr" autocomplete="off"><small class="hint" data-i18n="gSlugHelp"></small></div>
+    <div class="field"><label for="gdAlias" data-i18n="gAlias"></label><input id="gdAlias" maxlength="80" dir="ltr" autocomplete="off"></div>
+    <p id="gdErr" class="err" role="alert"></p>
+    <div class="row end">
+      <button type="button" class="btn" id="gdCancel" data-i18n="cancel"></button>
+      <button class="btn primary" data-i18n="save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ Import games ============ -->
+<dialog id="gimpDlg" class="modal" aria-labelledby="giTitle">
+  <form id="gimpForm" class="m-body" novalidate>
+    <h2 id="giTitle" data-i18n="gImport"></h2>
+    <p class="mut" data-i18n="gImportHelp"></p>
+    <input type="file" id="gimpFile" accept=".json,application/json">
+    <textarea id="gimpText" rows="8" spellcheck="false" dir="ltr" placeholder='[{"id":17,"name":"League of Legends","slug":"lol"}]'></textarea>
+    <p id="giErr" class="err" role="alert"></p>
+    <div class="row end">
+      <button type="button" class="btn" id="giCancel" data-i18n="cancel"></button>
+      <button class="btn primary" data-i18n="gImport"></button>
     </div>
   </form>
 </dialog>

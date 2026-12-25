@@ -8,6 +8,7 @@ function createMemoryStore() {
   const releases = new Map();
   const events = [];
   let settings = {};
+  const games = new Map();
   const clone = (u) => (u ? JSON.parse(JSON.stringify(u), (k, v) => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) ? new Date(v) : v)) : null);
   const find = (fn) => { for (const u of users.values()) if (fn(u)) return clone(u); return null; };
   return {
@@ -59,6 +60,9 @@ function createMemoryStore() {
     async listReleases() { return [...releases.values()].map(clone).sort((a, b) => b.createdAt - a.createdAt); },
     async findActiveBanByStore(lower) { return find((u) => u.banned && u.banned.active && u.banned.storeNameLower === lower); },
     async listBanned() { return [...users.values()].filter((u) => u.banned && u.banned.active).map(clone).sort((a, b) => b.banned.at - a.banned.at); },
+    async listGames() { return [...games.values()].map(clone); },
+    async putGame(doc) { games.set(doc.slug, clone(doc)); return clone(doc); },
+    async deleteGame(slug) { return games.delete(slug); },
     async getSettings() { return clone(settings); },
     async setSettings(set) { settings = { ...settings, ...set }; return clone(settings); },
     async addEvent(doc) { events.unshift(clone(doc)); return doc; },
