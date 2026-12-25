@@ -293,7 +293,7 @@ function createApp({ store, mailer, config }) {
 
   adm.use(adminAuth);
   adm.get('/me', (req, res) => res.json({ ok: true, email: config.adminEmail }));
-  adm.get('/meta', (req, res) => res.json({ ok: true, games }));
+  adm.get('/meta', (req, res) => res.json({ ok: true, games, version: require('../package.json').version }));
   adm.get('/users', wrap(async (req, res) => res.json({ ok: true, users: (await store.listUsers()).map(adminView) })));
 
   function applyExpiry(b, target) {

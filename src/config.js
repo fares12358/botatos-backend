@@ -22,6 +22,7 @@ function getConfig(env = process.env) {
     corsOrigins: String(env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
     extraGames: env.EXTRA_GAMES || '',
     isProd: env.NODE_ENV === 'production' || !!env.VERCEL,
+    
   };
 }
 

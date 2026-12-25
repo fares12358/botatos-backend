@@ -67,3 +67,10 @@ test('dashboard files are served', async () => {
   await c.agent.get('/admin/assets/..%2Fapp.js').expect(404);
   await c.agent.get('/admin/assets/nothing.png').expect(404);
 });
+
+test('meta returns games and the dashboard version', async () => {
+  const c = setup(); const a = await adminAgent(c);
+  const r = await a.get('/admin/api/meta').expect(200);
+  assert.ok(r.body.games.some((g) => g.id === 'lol'));
+  assert.match(r.body.version, /^\d+\.\d+\.\d+$/);
+});

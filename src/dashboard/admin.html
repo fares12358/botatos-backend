@@ -11,63 +11,184 @@
 <link rel="stylesheet" href="/admin/style.css">
 </head>
 <body>
+
+<!-- ============ Login ============ -->
 <section id="login" class="center hidden">
-  <form id="loginForm" class="card narrow">
-    <div class="brand"><picture><source media="(prefers-color-scheme: light)" srcset="/admin/assets/lockup-on-light.svg"><img class="logo" src="/admin/assets/lockup-on-dark.svg" alt="Autorado"></picture></div>
-    <h1 data-i18n="title"></h1>
-    <label><span data-i18n="email"></span><input name="email" type="email" required autocomplete="username"></label>
-    <label><span data-i18n="password"></span><input name="password" type="password" required autocomplete="current-password"></label>
-    <p id="loginErr" class="err"></p>
-    <button class="primary" data-i18n="signin"></button>
+  <form id="loginForm" class="card login" novalidate>
+    <img class="logo js-logo" src="/admin/assets/lockup-on-dark.svg" alt="Autorado">
+    <h1 data-i18n="loginTitle"></h1>
+    <div class="field">
+      <label for="lEmail" data-i18n="email"></label>
+      <input id="lEmail" name="email" type="email" required autocomplete="username" dir="ltr">
+    </div>
+    <div class="field">
+      <label for="lPass" data-i18n="password"></label>
+      <div class="pw">
+        <input id="lPass" name="password" type="password" required autocomplete="current-password" dir="ltr">
+        <button type="button" class="icon-btn" id="lShow" data-i18n-aria="showPw"></button>
+      </div>
+    </div>
+    <p id="loginErr" class="err" role="alert"></p>
+    <button class="btn primary block" id="loginBtn" data-i18n="signin"></button>
   </form>
 </section>
 
-<section id="app" class="hidden">
-  <header>
-    <div class="brand"><picture><source media="(prefers-color-scheme: light)" srcset="/admin/assets/lockup-on-light.svg"><img class="logo" src="/admin/assets/lockup-on-dark.svg" alt="Autorado"></picture><h1 data-i18n="title"></h1></div>
-    <div class="row">
-      <input id="search" type="search" data-i18n-ph="search">
-      <button id="newBtn" class="primary" data-i18n="newUser"></button>
-      <button id="langBtn">EN</button>
-      <button id="outBtn" data-i18n="signout"></button>
+<!-- ============ App ============ -->
+<div id="app" class="shell hidden">
+  <aside class="side">
+    <div class="side-top">
+      <img class="logo js-logo" src="/admin/assets/lockup-on-dark.svg" alt="Autorado">
+      <span class="ver" id="ver"></span>
     </div>
-  </header>
-  <div id="stats" class="stats"></div>
-  <div class="tablewrap">
-  <table>
-    <thead><tr>
-      <th data-i18n="email"></th><th data-i18n="store"></th><th data-i18n="games"></th>
-      <th data-i18n="sub"></th><th data-i18n="device"></th><th data-i18n="status"></th><th></th>
-    </tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  </div>
-</section>
+    <nav class="nav" id="nav" aria-label="views"></nav>
+    <div class="side-bottom">
+      <button class="btn ghost" id="langBtn">EN</button>
+      <button class="btn ghost" id="themeBtn" data-i18n-aria="theme"></button>
+      <button class="btn ghost" id="outBtn" data-i18n="signout"></button>
+    </div>
+  </aside>
 
-<dialog id="dlg">
-  <form id="userForm" method="dialog" class="card">
-    <h2 id="dlgTitle"></h2>
-    <label><span data-i18n="email"></span><input name="email" type="email" required></label>
-    <label><span id="pwLabel"></span>
-      <span class="row"><input name="password" type="text" autocomplete="off"><button type="button" id="genBtn" data-i18n="gen"></button></span>
-    </label>
-    <label><span data-i18n="storeName"></span><input name="storeName" required minlength="2" maxlength="64"></label>
-    <fieldset><legend data-i18n="games"></legend><div id="gameBox" class="chips"></div></fieldset>
-    <fieldset><legend data-i18n="sub"></legend>
-      <label class="inline"><input type="radio" name="subtype" value="perm"> <span data-i18n="permanent"></span></label>
-      <label class="inline"><input type="radio" name="subtype" value="date"> <span data-i18n="untilDate"></span></label>
-      <input name="expiresAt" type="date">
-    </fieldset>
-    <label><span data-i18n="note"></span><input name="note" maxlength="300"></label>
-    <label class="inline"><input type="checkbox" name="disabled"> <span data-i18n="disabled"></span></label>
-    <p id="formErr" class="err"></p>
-    <div class="row end">
-      <button type="button" id="cancelBtn" data-i18n="cancel"></button>
-      <button class="primary" id="saveBtn" data-i18n="save"></button>
+  <main class="main">
+    <header class="top">
+      <div>
+        <h1 id="pageTitle"></h1>
+        <p class="mut" id="pageSub"></p>
+      </div>
+      <div class="top-actions">
+        <div class="search">
+          <input id="search" type="search" data-i18n-ph="search" data-i18n-aria="search" autocomplete="off">
+        </div>
+        <button id="newBtn" class="btn primary" data-i18n="newUser"></button>
+      </div>
+    </header>
+
+    <section id="stats" class="cards" aria-live="polite"></section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="field inline">
+          <label for="gameFilter" data-i18n="games"></label>
+          <select id="gameFilter"></select>
+        </div>
+        <div class="field inline">
+          <label for="sortSel" data-i18n="sort"></label>
+          <select id="sortSel"></select>
+        </div>
+        <span class="mut count" id="count"></span>
+        <button class="btn ghost small" id="refreshBtn" data-i18n="refresh"></button>
+      </div>
+
+      <div class="tablewrap">
+        <table id="tbl">
+          <thead><tr>
+            <th data-i18n="account"></th><th data-i18n="store"></th><th data-i18n="games"></th>
+            <th data-i18n="sub"></th><th data-i18n="device"></th><th data-i18n="status"></th><th><span class="sr" data-i18n="actions"></span></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" class="empty hidden"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ Create / edit drawer ============ -->
+<dialog id="drawer" class="drawer" aria-labelledby="dTitle">
+  <form id="userForm" novalidate>
+    <header class="d-head">
+      <h2 id="dTitle"></h2>
+      <button type="button" class="icon-btn" id="dClose" data-i18n-aria="cancel">✕</button>
+    </header>
+    <div class="d-body">
+      <div class="field">
+        <label for="fEmail" data-i18n="email"></label>
+        <input id="fEmail" name="email" type="email" autocomplete="off" dir="ltr">
+        <small class="fe" data-for="email"></small>
+      </div>
+      <div class="field">
+        <label for="fPass" id="pwLabel"></label>
+        <div class="pw">
+          <input id="fPass" name="password" type="text" autocomplete="off" dir="ltr" spellcheck="false">
+          <button type="button" class="btn small" id="genBtn" data-i18n="gen"></button>
+        </div>
+        <small class="fe" data-for="password"></small>
+      </div>
+      <div class="field">
+        <label for="fStore" data-i18n="storeName"></label>
+        <input id="fStore" name="storeName" maxlength="64" autocomplete="off">
+        <small class="hint" data-i18n="storeHint"></small>
+        <small class="fe" data-for="storeName"></small>
+      </div>
+
+      <fieldset>
+        <legend data-i18n="games"></legend>
+        <div class="row">
+          <button type="button" class="btn ghost small" id="gAll" data-i18n="selectAll"></button>
+          <button type="button" class="btn ghost small" id="gNone" data-i18n="selectNone"></button>
+        </div>
+        <div id="gameBox" class="chips"></div>
+        <small class="hint" id="gameHint"></small>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="sub"></legend>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="subtype" value="perm"><span data-i18n="permanent"></span></label>
+          <label><input type="radio" name="subtype" value="date"><span data-i18n="untilDate"></span></label>
+        </div>
+        <div id="dateRow" class="field">
+          <input id="fDate" name="expiresAt" type="date" dir="ltr" aria-label="expiry date">
+          <div class="row">
+            <button type="button" class="btn ghost small" data-add="30">+30</button>
+            <button type="button" class="btn ghost small" data-add="90">+90</button>
+            <button type="button" class="btn ghost small" data-add="365">+365</button>
+            <span class="hint" data-i18n="fromToday"></span>
+          </div>
+          <small class="fe" data-for="expiresAt"></small>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="fNote" data-i18n="note"></label>
+        <input id="fNote" name="note" maxlength="300" autocomplete="off">
+      </div>
+      <label class="check"><input type="checkbox" name="disabled" id="fDisabled"><span data-i18n="disabled"></span></label>
+      <p id="formErr" class="err" role="alert"></p>
     </div>
+    <footer class="d-foot">
+      <button type="button" class="btn" id="cancelBtn" data-i18n="cancel"></button>
+      <button class="btn primary" id="saveBtn" data-i18n="save"></button>
+    </footer>
   </form>
 </dialog>
-<div id="toast" class="toast hidden"></div>
+
+<!-- ============ Confirm ============ -->
+<dialog id="confirm" class="modal" aria-labelledby="cTitle">
+  <div class="m-body">
+    <h2 id="cTitle"></h2>
+    <p id="cText" class="mut"></p>
+    <div class="row end">
+      <button type="button" class="btn" id="cNo" data-i18n="cancel"></button>
+      <button type="button" class="btn primary" id="cYes"></button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ Credentials ============ -->
+<dialog id="creds" class="modal" aria-labelledby="kTitle">
+  <div class="m-body">
+    <h2 id="kTitle"></h2>
+    <p class="mut" data-i18n="credsNote"></p>
+    <dl class="kv" id="kBox"></dl>
+    <div class="row end">
+      <button type="button" class="btn" id="kClose" data-i18n="close"></button>
+      <button type="button" class="btn primary" id="kCopy" data-i18n="copyAll"></button>
+    </div>
+  </div>
+</dialog>
+
+<div id="menu" class="menu hidden" role="menu"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
 <script src="/admin/app.js"></script>
 </body>
 </html>
