@@ -1,0 +1,26 @@
+{
+  "name": "botatos-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Auth + admin backend for the botatos_boost extension (Express + MongoDB Atlas, Vercel serverless)",
+  "main": "api/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/dev.js",
+    "dev": "node --watch src/dev.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.12.0",
+    "nodemailer": "^6.9.16"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}

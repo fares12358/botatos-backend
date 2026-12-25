@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autorado Admin</title>
+<link rel="icon" href="/admin/assets/favicon.ico" sizes="48x48">
+<link rel="icon" href="/admin/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/admin/assets/favicon-32.png">
+<meta name="theme-color" content="#0B1020">
+<link rel="stylesheet" href="/admin/style.css">
+</head>
+<body>
+<section id="login" class="center hidden">
+  <form id="loginForm" class="card narrow">
+    <div class="brand"><picture><source media="(prefers-color-scheme: light)" srcset="/admin/assets/lockup-on-light.svg"><img class="logo" src="/admin/assets/lockup-on-dark.svg" alt="Autorado"></picture></div>
+    <h1 data-i18n="title"></h1>
+    <label><span data-i18n="email"></span><input name="email" type="email" required autocomplete="username"></label>
+    <label><span data-i18n="password"></span><input name="password" type="password" required autocomplete="current-password"></label>
+    <p id="loginErr" class="err"></p>
+    <button class="primary" data-i18n="signin"></button>
+  </form>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <div class="brand"><picture><source media="(prefers-color-scheme: light)" srcset="/admin/assets/lockup-on-light.svg"><img class="logo" src="/admin/assets/lockup-on-dark.svg" alt="Autorado"></picture><h1 data-i18n="title"></h1></div>
+    <div class="row">
+      <input id="search" type="search" data-i18n-ph="search">
+      <button id="newBtn" class="primary" data-i18n="newUser"></button>
+      <button id="langBtn">EN</button>
+      <button id="outBtn" data-i18n="signout"></button>
+    </div>
+  </header>
+  <div id="stats" class="stats"></div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th data-i18n="email"></th><th data-i18n="store"></th><th data-i18n="games"></th>
+      <th data-i18n="sub"></th><th data-i18n="device"></th><th data-i18n="status"></th><th></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<dialog id="dlg">
+  <form id="userForm" method="dialog" class="card">
+    <h2 id="dlgTitle"></h2>
+    <label><span data-i18n="email"></span><input name="email" type="email" required></label>
+    <label><span id="pwLabel"></span>
+      <span class="row"><input name="password" type="text" autocomplete="off"><button type="button" id="genBtn" data-i18n="gen"></button></span>
+    </label>
+    <label><span data-i18n="storeName"></span><input name="storeName" required minlength="2" maxlength="64"></label>
+    <fieldset><legend data-i18n="games"></legend><div id="gameBox" class="chips"></div></fieldset>
+    <fieldset><legend data-i18n="sub"></legend>
+      <label class="inline"><input type="radio" name="subtype" value="perm"> <span data-i18n="permanent"></span></label>
+      <label class="inline"><input type="radio" name="subtype" value="date"> <span data-i18n="untilDate"></span></label>
+      <input name="expiresAt" type="date">
+    </fieldset>
+    <label><span data-i18n="note"></span><input name="note" maxlength="300"></label>
+    <label class="inline"><input type="checkbox" name="disabled"> <span data-i18n="disabled"></span></label>
+    <p id="formErr" class="err"></p>
+    <div class="row end">
+      <button type="button" id="cancelBtn" data-i18n="cancel"></button>
+      <button class="primary" id="saveBtn" data-i18n="save"></button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" class="toast hidden"></div>
+<script src="/admin/app.js"></script>
+</body>
+</html>
