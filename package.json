@@ -1,6 +1,6 @@
 {
   "name": "botatos-backend",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Auth + admin backend for the botatos_boost extension (Express + MongoDB Atlas, Vercel serverless)",
   "main": "api/index.js",
@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node src/dev.js",
     "dev": "node --watch src/dev.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "hash-extension": "node scripts/hash-extension.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -73,6 +73,7 @@ input.bad,.field.bad input{border-color:var(--err)}
 .nav button:hover{background:var(--hover)}
 .nav button[aria-current=true]{background:var(--hover);border-color:var(--line);box-shadow:inset 3px 0 0 var(--acc)}
 [dir=rtl] .nav button[aria-current=true]{box-shadow:inset -3px 0 0 var(--acc)}
+.nav hr{border:0;border-top:1px solid var(--line);margin:6px 2px;width:auto}
 .nav .n{min-width:24px;text-align:center;padding:0 7px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12px;color:var(--mut)}
 .nav .n.alert{background:var(--warn-bg);color:var(--warn);border-color:transparent}
 .side-bottom{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -120,6 +121,26 @@ tbody tr:hover td{background:var(--hover)}
 .skel td{padding:16px 14px}
 .skel i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--card2),var(--hover),var(--card2));background-size:200% 100%;animation:sh 1.2s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
+
+/* ---- bans / releases ---- */
+textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.sub{font-size:15px;margin:22px 0 10px}
+.bans{display:grid;gap:12px}
+.ban{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--err);border-radius:var(--r);padding:16px 18px;display:grid;gap:10px}
+.ban.kept{border-inline-start-color:var(--idle)}
+.ban-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.ban-head b{font-size:15px;word-break:break-all}
+.ban .when{color:var(--mut);font-size:13px;text-align:end}
+.ban .desc{margin:0}
+.ban .meta{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--mut);font-size:13px}
+.files{display:flex;flex-wrap:wrap;gap:6px}
+.files .chip{font-family:ui-monospace,Consolas,monospace;direction:ltr}
+.chip.changed{border-color:var(--err);color:var(--err)}.chip.missing{border-color:var(--warn);color:var(--warn)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hist li:last-child{border-bottom:0}
+.badge.new{background:var(--acc);color:var(--ink)}
+.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;display:inline-block}
 
 /* ---- menu ---- */
 .menu{position:fixed;z-index:60;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--shadow);display:grid}
@@ -171,6 +192,7 @@ legend{padding:0 6px}
   .side-bottom{margin:0;display:flex;order:2}.side-bottom #outBtn{grid-column:auto}
   .nav{order:3;width:100%;display:flex;overflow-x:auto;gap:6px;padding-bottom:2px}
   .nav button{width:auto;white-space:nowrap;border-color:var(--line)}
+  .nav hr{display:none}
   .main{padding:14px 12px 32px}
   .search input{width:100%}.search{flex:1;min-width:150px}
   .top-actions{width:100%}

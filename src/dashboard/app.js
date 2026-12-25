@@ -26,6 +26,15 @@
       emptyF: 'لا نتائج مطابقة', emptyFS: 'غيّر البحث أو الفلتر.', loadFail: 'تعذّر تحميل البيانات', noGames: 'لم تختر أي لعبة: لن يستطيع الحساب تفعيل أي لعبة.',
       vEmail: 'أدخل إيميل صحيحاً', vPw: 'الباسورد من 8 إلى 72 حرفاً', vStore: 'اسم المتجر من 2 إلى 64 حرفاً', vDate: 'اختر تاريخ الانتهاء', vDup: 'يوجد حساب بهذا الإيميل',
       wrong: 'بيانات الدخول غير صحيحة', tooMany: 'محاولات كثيرة، حاول لاحقاً', session: 'انتهت الجلسة، سجّل الدخول مرة أخرى', netErr: 'تعذّر الاتصال بالسيرفر',
+      bans: 'الحسابات المحظورة', releases: 'الإصدارات', banSub: 'حسابات تم حظرها تلقائياً بسبب تعديل ملفات الإضافة', banned: 'محظور',
+      banDesc: 'تم تعديل ملفات الإضافة (File change)', banFiles: 'الملفات المتغيّرة', banNoFiles: 'لم تُرسل الإضافة أسماء الملفات', banVer: 'الإصدار',
+      banLogin: 'عند تسجيل الدخول', banSession: 'أثناء الجلسة', banDev: 'الجهاز', newBadge: 'جديد', keptBadge: 'تم الإبقاء على الحظر', cairo: 'توقيت القاهرة',
+      unban: 'فك الحظر', keepBan: 'إبقاء الحظر', unbanTitle: 'فك حظر هذا الحساب؟', unbanText: 'سيستطيع الدخول إذا كانت ملفاته سليمة. إن كانت لا تزال معدّلة سيُحظر مرة أخرى فوراً.',
+      unbanned: 'تم فك الحظر', kept: 'تم الإبقاء على الحظر', noBans: 'لا توجد حسابات محظورة', noBansS: 'سيظهر هنا أي حساب يعدّل ملفات الإضافة.',
+      history: 'السجل', evBan: 'حظر', evUnban: 'فك حظر', evKeep: 'إبقاء الحظر', newBan: 'حساب جديد تم حظره بسبب تعديل الملفات', kChanged: 'معدّل', kMissing: 'ناقص', kExtra: 'زائد',
+      relVersion: 'الإصدار', relHash: 'البصمة', relFiles: 'الملفات', relDate: 'تاريخ التسجيل', regRelease: 'تسجيل إصدار', relHelp: 'ارفع أو الصق ملف dist/integrity.json الناتج عن npm run release.',
+      relNote: 'الإصدارات المسجّلة هي النسخ الرسمية. أي إصدار غير مسجّل يُرفض دخوله بدون حظر.', relDelT: 'حذف هذا الإصدار؟', relDelX: 'سيُرفض الدخول بهذا الإصدار (VERSION_UNKNOWN) حتى تسجّله من جديد.',
+      relOk: 'تم تسجيل الإصدار', relSame: 'الإصدار مسجّل بنفس البصمة', relExists: 'هذا الإصدار مسجّل بملفات مختلفة. احذفه أولاً أو غيّر رقم الإصدار', relBadJson: 'JSON غير صالح', relEmptyT: 'لا توجد إصدارات مسجّلة', relEmptyS: 'سجّل أول إصدار رسمي قبل تفعيل الفحص.',
     },
     en: {
       title: 'Autorado Admin', loginTitle: 'Admin dashboard', email: 'Email', password: 'Password', signin: 'Sign in', signout: 'Sign out',
@@ -51,6 +60,15 @@
       emptyF: 'No matching accounts', emptyFS: 'Change the search or filter.', loadFail: 'Could not load data', noGames: 'No game selected: this account cannot activate any game.',
       vEmail: 'Enter a valid email', vPw: 'Password must be 8-72 characters', vStore: 'Store name must be 2-64 characters', vDate: 'Pick an expiry date', vDup: 'An account with this email already exists',
       wrong: 'Wrong email or password', tooMany: 'Too many attempts, try later', session: 'Session ended, sign in again', netErr: 'Cannot reach the server',
+      bans: 'Banned accounts', releases: 'Releases', banSub: 'Accounts auto-banned for modifying the extension files', banned: 'Banned',
+      banDesc: 'Extension files were modified (file change)', banFiles: 'Changed files', banNoFiles: 'The extension did not send file names', banVer: 'Version',
+      banLogin: 'at login', banSession: 'during a session', banDev: 'Device', newBadge: 'New', keptBadge: 'Kept banned', cairo: 'Cairo time',
+      unban: 'Unban', keepBan: 'Keep banned', unbanTitle: 'Unban this account?', unbanText: 'It can log in again if its files are intact. If they are still modified it is banned again immediately.',
+      unbanned: 'Account unbanned', kept: 'Kept banned', noBans: 'No banned accounts', noBansS: 'Any account that modifies the extension files shows up here.',
+      history: 'History', evBan: 'Banned', evUnban: 'Unbanned', evKeep: 'Kept banned', newBan: 'New account banned for modified files', kChanged: 'changed', kMissing: 'missing', kExtra: 'extra',
+      relVersion: 'Version', relHash: 'Hash', relFiles: 'Files', relDate: 'Registered', regRelease: 'Register release', relHelp: 'Upload or paste dist/integrity.json produced by npm run release.',
+      relNote: 'Registered releases are the official builds. An unregistered version is refused without a ban.', relDelT: 'Delete this release?', relDelX: 'Logins with this version are refused (VERSION_UNKNOWN) until you register it again.',
+      relOk: 'Release registered', relSame: 'Already registered with the same hash', relExists: 'This version is registered with different files. Delete it first or bump the version', relBadJson: 'Invalid JSON', relEmptyT: 'No releases registered', relEmptyS: 'Register the first official release before enforcing the check.',
     },
   };
   const ONLINE_MS = 10 * 60 * 1000;
@@ -59,7 +77,7 @@
   let lang = localStorage.getItem('lang') === 'en' ? 'en' : 'ar';
   let theme = localStorage.getItem('theme') || '';
   const t = (k) => T[lang][k] || k;
-  const S = { users: [], games: [], view: 'all', q: '', game: '', sort: 'new', loaded: false, version: '' };
+  const S = { users: [], games: [], bans: [], unseen: 0, releases: null, events: [], view: 'all', q: '', game: '', sort: 'new', loaded: false, version: '' };
   let editingId = null, menuFor = null, pollTimer = null;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -97,6 +115,7 @@
   const daysLeft = (u) => { const e = endMs(u); return e == null ? null : Math.floor((e - Date.now()) / DAY); };
   const isOnline = (u) => !!(u.device && u.device.lastSeen && Date.now() - Date.parse(u.device.lastSeen) < ONLINE_MS);
   function statusOf(u) {
+    if (u.banned) return 'banned';
     if (u.disabled) return 'off';
     if (u.expired) return 'expired';
     const d = daysLeft(u);
@@ -162,8 +181,10 @@
   async function load(silent) {
     if (!silent && !S.loaded) renderSkeleton();
     try {
-      const [m, u] = await Promise.all([api('GET', '/meta'), api('GET', '/users')]);
+      const [m, u, bn] = await Promise.all([api('GET', '/meta'), api('GET', '/users'), api('GET', '/bans')]);
       S.games = m.games; S.users = u.users; if (m.version) S.version = m.version;
+      if (S.loaded && bn.unseen > S.unseen) toast(t('newBan'), true);
+      S.bans = bn.bans; S.unseen = bn.unseen; document.title = (S.unseen ? `(${S.unseen}) ` : '') + t('title');
       if (!S.loaded) fillGameFilter();
       S.loaded = true; render();
     } catch (e) {
@@ -176,7 +197,8 @@
   function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
 
   // ---------- render ----------
-  const VIEWS = [['all', 'all'], ['online', 'online'], ['soon', 'soon'], ['expired', 'expired'], ['off', 'disabledV']];
+  const VIEWS = [['all', 'all'], ['online', 'online'], ['soon', 'soon'], ['expired', 'expired'], ['off', 'disabledV'], ['bans', 'bans'], ['releases', 'releases']];
+  const isAcctView = () => S.view !== 'bans' && S.view !== 'releases';
   function matchView(u, v) {
     if (v === 'all') return true;
     if (v === 'online') return isOnline(u);
@@ -186,17 +208,25 @@
   function render() {
     const us = S.users;
     const counts = {}; VIEWS.forEach(([v]) => { counts[v] = us.filter((u) => matchView(u, v)).length; });
+    counts.bans = S.bans.length; counts.releases = S.releases ? S.releases.length : '';
     $('ver').textContent = S.version ? 'v' + S.version : '';
     // nav
     const nav = $('nav'); nav.textContent = '';
     VIEWS.forEach(([v, k]) => {
       const b = el('button'); b.type = 'button'; b.setAttribute('aria-current', String(S.view === v));
-      b.append(el('span', '', t(k)), el('span', 'n' + (v === 'soon' && counts[v] ? ' alert' : ''), nfmt(counts[v])));
-      b.onclick = () => { S.view = v; render(); };
+      b.append(el('span', '', t(k)), el('span', 'n' + ((v === 'soon' && counts[v]) || (v === 'bans' && S.unseen) ? ' alert' : ''), v === 'releases' && counts[v] === '' ? '·' : nfmt(counts[v])));
+      b.onclick = () => { S.view = v; if (v === 'bans') { seenPosted = false; S.eventsLoaded = false; } render(); };
       nav.append(b);
+      if (v === 'off') nav.append(el('hr'));
     });
     $('pageTitle').textContent = t(VIEWS.find(([v]) => v === S.view)[1]);
-    $('pageSub').textContent = t('subAll');
+    $('pageSub').textContent = S.view === 'bans' ? t('banSub') : S.view === 'releases' ? t('relNote') : t('subAll');
+    const acct = isAcctView();
+    ['stats', 'acctPanel'].forEach((id) => $(id).classList.toggle('hidden', !acct));
+    $('bansPanel').classList.toggle('hidden', S.view !== 'bans'); $('relPanel').classList.toggle('hidden', S.view !== 'releases');
+    $('newBtn').classList.toggle('hidden', !acct); document.querySelector('.search').classList.toggle('hidden', !acct);
+    if (S.view === 'bans') { renderBans(); return; }
+    if (S.view === 'releases') { renderReleases(); return; }
     // stats
     const st = $('stats'); st.textContent = '';
     const act = us.filter((u) => statusOf(u) === 'active' || statusOf(u) === 'soon').length;
@@ -247,7 +277,7 @@
     } else { dv.append(el('span', 'dot'), el('span', 'mut', t('noDevice'))); }
     c5.append(dv);
     const st = statusOf(u); const c6 = cell(t('status'));
-    c6.append(el('span', 'badge ' + ({ off: 'off', expired: 'bad', soon: 'warn', active: 'ok' })[st], st === 'off' ? t('disabledV') : st === 'expired' ? t('expired') : st === 'soon' ? t('soon') : t('active')));
+    c6.append(el('span', 'badge ' + ({ off: 'off', banned: 'bad', expired: 'bad', soon: 'warn', active: 'ok' })[st], st === 'banned' ? t('banned') : st === 'off' ? t('disabledV') : st === 'expired' ? t('expired') : st === 'soon' ? t('soon') : t('active')));
     const c7 = cell(t('actions'), 'acts-cell'); const a = el('div', 'acts');
     const be = el('button', 'btn small', t('edit')); be.type = 'button'; be.onclick = () => openForm(u);
     const bm = el('button', 'btn small', '⋯'); bm.type = 'button'; bm.setAttribute('aria-label', t('more')); bm.setAttribute('aria-haspopup', 'menu');
@@ -268,6 +298,7 @@
       [[7, 'plus7'], [30, 'plus30'], [365, 'plus365']].forEach(([d, k]) => item(t(k), () => extend(u, d)));
     }
     m.append(el('hr'));
+    if (u.banned) item(t('unban'), () => unban({ id: u.id, email: u.email }));
     item(u.disabled ? t('enable') : t('disable'), () => toggleActive(u));
     item(t('kick'), () => kick(u), { disabled: !u.device });
     item(t('resetPw'), () => resetPw(u));
@@ -399,6 +430,88 @@
   $('dClose').onclick = () => $('drawer').close();
   $('drawer').addEventListener('click', (e) => { if (e.target === $('drawer')) $('drawer').close(); });
   $('creds').addEventListener('click', (e) => { if (e.target === $('creds')) $('creds').close(); });
+
+
+  // ---------- bans ----------
+  const cairo = () => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'medium' });
+  const cairoTime = (iso) => `${cairo().format(new Date(iso))} (${t('cairo')})`;
+  let seenPosted = false;
+  function renderBans() {
+    const box = $('banList'); box.textContent = '';
+    if (!S.bans.length) { const e = el('div', 'empty card'); e.append(el('b', '', t('noBans')), el('span', '', t('noBansS'))); box.append(e); }
+    S.bans.forEach((b) => {
+      const c = el('article', 'ban' + (b.reviewed ? ' kept' : ''));
+      const head = el('div', 'ban-head'); const who = el('div');
+      who.append(el('b', '', b.email), el('div', 'mut', `${t('store')}: ${b.storeName}`));
+      const when = el('div', 'when'); when.append(el('div', '', cairoTime(b.at)));
+      const bs = el('div'); if (!b.seen) bs.append(el('span', 'badge new', t('newBadge'))); if (b.reviewed) bs.append(el('span', 'badge off', t('keptBadge'))); when.append(bs);
+      head.append(who, when); c.append(head);
+      c.append(el('p', 'desc', t('banDesc')));
+      if (b.files.length) {
+        c.append(el('div', 'mut', t('banFiles')));
+        const f = el('div', 'files'); b.files.forEach((x) => f.append(el('span', 'chip ' + x.kind, `${x.path} · ${t({ changed: 'kChanged', missing: 'kMissing', extra: 'kExtra' }[x.kind] || 'kChanged')}`))); c.append(f);
+      } else c.append(el('div', 'mut', t('banNoFiles')));
+      const meta = el('div', 'meta');
+      meta.append(el('span', '', `${t('banVer')}: ${b.version}`), el('span', '', b.where === 'session' ? t('banSession') : t('banLogin')));
+      if (b.deviceName) meta.append(el('span', '', `${t('banDev')}: ${b.deviceName}`)); if (b.ip) meta.append(el('span', 'mono', b.ip));
+      c.append(meta);
+      const a = el('div', 'row end');
+      const k = el('button', 'btn', t('keepBan')); k.type = 'button'; k.disabled = b.reviewed; k.onclick = () => keepBan(b);
+      const u = el('button', 'btn primary', t('unban')); u.type = 'button'; u.onclick = () => unban(b);
+      a.append(k, u); c.append(a); box.append(c);
+    });
+    $('histTitle').textContent = t('history');
+    const h = $('histList'); h.textContent = '';
+    S.events.forEach((e) => {
+      const li = el('li'); const l = el('span', '', `${t({ ban: 'evBan', unban: 'evUnban', keep: 'evKeep' }[e.type] || 'evBan')} · ${e.email} · ${e.storeName}`);
+      li.append(l, el('span', 'mut', cairoTime(e.at))); h.append(li);
+    });
+    if (!seenPosted && S.unseen) {
+      seenPosted = true;
+      api('POST', '/bans/seen').then(() => { S.unseen = 0; document.title = t('title'); const n = $('nav').querySelector('.n.alert'); if (n && n.closest('button').textContent.includes(t('bans'))) n.classList.remove('alert'); }).catch(() => {});
+    }
+    if (!S.eventsLoaded) { S.eventsLoaded = true; loadEvents(); }
+  }
+  async function loadEvents() { try { S.events = (await api('GET', '/events?limit=30')).events; if (S.view === 'bans') renderBans(); } catch (e) { /* ignore */ } }
+  async function unban(b) {
+    if (!(await confirmBox(t('unbanTitle'), t('unbanText') + '\n' + b.email, t('unban'), false))) return;
+    try { await api('POST', `/users/${b.id}/unban`); toast(t('unbanned')); seenPosted = false; await load(true); loadEvents(); } catch (e) { toast(e.message, true); }
+  }
+  async function keepBan(b) {
+    try { await api('POST', `/users/${b.id}/keep-ban`); toast(t('kept')); await load(true); loadEvents(); } catch (e) { toast(e.message, true); }
+  }
+
+  // ---------- releases ----------
+  async function renderReleases() {
+    $('relNew').textContent = t('regRelease'); $('relNote').textContent = t('relNote');
+    if (!S.releases) { try { S.releases = (await api('GET', '/releases')).releases; } catch (e) { toast(e.message, true); S.releases = []; } render(); return; }
+    const b = $('relRows'); b.textContent = '';
+    $('relEmpty').classList.toggle('hidden', !!S.releases.length); $('relTbl').classList.toggle('hidden', !S.releases.length);
+    if (!S.releases.length) { const e = $('relEmpty'); e.textContent = ''; e.append(el('b', '', t('relEmptyT')), el('span', '', t('relEmptyS'))); }
+    S.releases.forEach((r) => {
+      const tr = el('tr'); const c1 = cell(t('relVersion')); c1.append(el('b', '', r.version));
+      const c2 = cell(t('relHash')); c2.append(el('span', 'mono', r.hash.slice(0, 16) + '…'));
+      const c3 = cell(t('relFiles')); c3.append(el('span', '', nfmt(r.fileCount)));
+      const c4 = cell(t('relDate')); c4.append(el('span', '', cairoTime(r.createdAt)));
+      const c5 = cell(t('actions'), 'acts-cell'); const d = el('button', 'btn small danger', t('del')); d.type = 'button'; d.onclick = () => delRelease(r);
+      c5.append(d); tr.append(c1, c2, c3, c4, c5); b.append(tr);
+    });
+  }
+  async function delRelease(r) {
+    if (!(await confirmBox(t('relDelT'), t('relDelX') + '\n' + r.version, t('del'), true))) return;
+    try { await api('DELETE', `/releases/${encodeURIComponent(r.version)}`); S.releases = null; toast(t('deleted')); render(); } catch (e) { toast(e.message, true); }
+  }
+  $('relNew').onclick = () => { $('relText').value = ''; $('relFile').value = ''; $('relErr').textContent = ''; $('relDlg').showModal(); };
+  $('relCancel').onclick = () => $('relDlg').close();
+  $('relFile').onchange = async (e) => { const f = e.target.files[0]; if (f) $('relText').value = await f.text(); };
+  $('relForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); $('relErr').textContent = '';
+    let body; try { body = JSON.parse($('relText').value); } catch (e) { $('relErr').textContent = t('relBadJson'); return; }
+    try {
+      const r = await api('POST', '/releases', { version: body.version, hash: body.hash, files: body.files });
+      $('relDlg').close(); toast(r.created ? t('relOk') : t('relSame')); S.releases = null; render();
+    } catch (e) { $('relErr').textContent = e.code === 'VERSION_EXISTS' ? t('relExists') : e.message; }
+  });
 
   // ---------- chrome ----------
   $('newBtn').onclick = () => openForm(null);

@@ -5,6 +5,8 @@ const crypto = require('crypto');
 function createMemoryStore() {
   const users = new Map();
   const rate = new Map();
+  const releases = new Map();
+  const events = [];
   const clone = (u) => (u ? JSON.parse(JSON.stringify(u), (k, v) => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) ? new Date(v) : v)) : null);
   const find = (fn) => { for (const u of users.values()) if (fn(u)) return clone(u); return null; };
   return {
@@ -47,6 +49,17 @@ function createMemoryStore() {
       const k = key + ':' + Math.floor(Date.now() / windowMs);
       const n = (rate.get(k) || 0) + 1; rate.set(k, n); return n;
     },
+    async getRelease(version) { return clone(releases.get(version)); },
+    async putRelease(doc) {
+      if (releases.has(doc.version)) { const e = new Error('duplicate'); e.code = 'DUP'; throw e; }
+      releases.set(doc.version, clone(doc)); return clone(doc);
+    },
+    async deleteRelease(version) { return releases.delete(version); },
+    async listReleases() { return [...releases.values()].map(clone).sort((a, b) => b.createdAt - a.createdAt); },
+    async findActiveBanByStore(lower) { return find((u) => u.banned && u.banned.active && u.banned.storeNameLower === lower); },
+    async listBanned() { return [...users.values()].filter((u) => u.banned && u.banned.active).map(clone).sort((a, b) => b.banned.at - a.banned.at); },
+    async addEvent(doc) { events.unshift(clone(doc)); return doc; },
+    async listEvents(limit = 50) { return events.slice(0, limit).map(clone); },
     _users: users,
   };
 }

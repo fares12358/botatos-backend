@@ -8,6 +8,7 @@ const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { catalog } = require('./games');
+const { HEX64, VERSION, bundleHash, cleanFiles, diffFiles } = require('./integrity');
 
 const MIN = 60 * 1000;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
@@ -31,7 +32,7 @@ function createApp({ store, mailer, config }) {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(helmet());
-  app.use(express.json({ limit: '20kb' }));
+  app.use(express.json({ limit: '64kb' }));
   app.use(cookieParser());
 
   // CORS: extension service workers bypass it with host_permissions; this covers extension pages.
@@ -120,12 +121,50 @@ function createApp({ store, mailer, config }) {
     expired: isExpired(u),
     disabled: !!u.disabled,
     note: u.note || '',
+    banned: !!(u.banned && u.banned.active),
     createdAt: u.createdAt,
     lastLoginAt: u.lastLoginAt || null,
     device: u.activeSession
       ? { name: u.activeSession.deviceName, since: u.activeSession.createdAt, lastSeen: u.activeSession.lastSeen, ip: u.activeSession.ip }
       : null,
   });
+
+
+  // ---------- integrity / bans ----------
+  const BAN_MSG = 'This account is banned because the extension files were modified. Contact the admin.';
+  const lowerStore = (n) => String(n || '').trim().toLowerCase();
+  async function banGate(u) {
+    if (u.banned && u.banned.active) throw new HttpError(403, 'ACCOUNT_BANNED', BAN_MSG, { reason: u.banned.reason || 'FILES_CHANGED' });
+    const sb = await store.findActiveBanByStore(lowerStore(u.storeName));
+    if (sb && sb.id !== u.id) throw new HttpError(403, 'ACCOUNT_BANNED', 'This store is banned. Contact the admin.', { reason: 'STORE_BANNED' });
+  }
+  async function banUser(u, info) {
+    const now = new Date();
+    const banned = {
+      active: true, reason: 'FILES_CHANGED', at: now, version: info.version, claimedHash: info.hash, files: info.files,
+      where: info.where, ip: info.ip || '', deviceName: info.deviceName || '', storeName: u.storeName, storeNameLower: lowerStore(u.storeName),
+      seen: false, reviewed: false,
+    };
+    await store.updateUser(u.id, { banned }, { activeSession: '' });
+    await store.addEvent({ at: now, type: 'ban', userId: u.id, email: u.email, storeName: u.storeName, reason: 'FILES_CHANGED', version: info.version, files: info.files, where: info.where });
+    throw new HttpError(403, 'ACCOUNT_BANNED', BAN_MSG, { reason: 'FILES_CHANGED' });
+  }
+  // input = body.integrity = { version, hash, files? }. Missing/unknown version never bans.
+  async function integrityGate(u, input, where, req, deviceName) {
+    if (config.integrityMode === 'off') return;
+    const i = input;
+    if (!i || typeof i !== 'object' || typeof i.version !== 'string' || !VERSION.test(i.version) || typeof i.hash !== 'string' || !HEX64.test(i.hash)) {
+      throw new HttpError(400, 'INTEGRITY_REQUIRED', 'Send integrity {version, hash, files} (update the extension).');
+    }
+    let files = null;
+    if (i.files != null) { files = cleanFiles(i.files); if (!files) throw new HttpError(400, 'INTEGRITY_REQUIRED', 'Invalid integrity.files'); }
+    const rel = await store.getRelease(i.version);
+    if (!rel) throw new HttpError(409, 'VERSION_UNKNOWN', 'This extension version is not registered. Update the extension or contact the admin.', { version: i.version });
+    const bad = i.hash !== rel.hash || (files && bundleHash(files) !== rel.hash);
+    if (!bad) return;
+    const changed = files ? diffFiles(rel.files, files).slice(0, 30) : [];
+    await banUser(u, { version: i.version, hash: i.hash, files: changed, where, ip: req.ip, deviceName });
+  }
 
   const accessToken = (u, sid) => jwt.sign({ sid }, config.jwtSecret, {
     algorithm: 'HS256', subject: u.id, audience: 'ext', issuer: 'botatos', expiresIn: config.accessTokenMin * 60,
@@ -169,6 +208,9 @@ function createApp({ store, mailer, config }) {
       throw new HttpError(403, 'STORE_MISMATCH', 'This account is not allowed for this Eldorado store.');
     }
 
+    await banGate(u);
+    await integrityGate(u, b.integrity, 'login', req, deviceName);
+
     const sid = rand(16);
     const rt = newRefresh(sid);
     const now = new Date();
@@ -196,6 +238,10 @@ function createApp({ store, mailer, config }) {
     if (b.storeName != null && !sameStore(b.storeName, user.storeName)) {
       throw new HttpError(403, 'STORE_MISMATCH', 'This account is not allowed for this Eldorado store.');
     }
+    try {
+      await banGate(user);
+      await integrityGate(user, b.integrity, 'session', req, user.activeSession && user.activeSession.deviceName);
+    } catch (e) { if (e instanceof HttpError && e.code === 'ACCOUNT_BANNED') await store.clearSession(user.id, sid); throw e; }
     await store.updateSessionIfSid(user.id, sid, { lastSeen: new Date(), ip: req.ip || '' });
     res.json({ ok: true, profile: profile(user) });
   }));
@@ -260,6 +306,30 @@ function createApp({ store, mailer, config }) {
 
   app.use('/api/auth', ext);
   app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+
+  // Same payload as dist/integrity.json: { version, hash, files }. Idempotent for identical content; never overwrites.
+  async function registerRelease(b) {
+    if (typeof b.version !== 'string' || !VERSION.test(b.version)) throw new HttpError(400, 'INVALID_INPUT', 'invalid version');
+    const files = cleanFiles(b.files);
+    if (!files) throw new HttpError(400, 'INVALID_INPUT', 'files must map path to sha256 hex');
+    if (typeof b.hash !== 'string' || b.hash !== bundleHash(files)) throw new HttpError(400, 'INVALID_INPUT', 'hash does not match files');
+    const doc = { version: b.version, hash: b.hash, files, note: typeof b.note === 'string' ? b.note.slice(0, 200) : '', createdAt: new Date() };
+    try { await store.putRelease(doc); return { created: true, doc }; }
+    catch (e) {
+      if (e.code !== 'DUP') throw e;
+      const cur = await store.getRelease(b.version);
+      if (cur && cur.hash === b.hash) return { created: false, doc: cur };
+      throw new HttpError(409, 'VERSION_EXISTS', 'This version is already registered with different files. Delete it first or bump the version.');
+    }
+  }
+  // Machine endpoint for a release script: header X-Release-Key must equal RELEASE_KEY (disabled when unset).
+  app.post('/api/release/register', limit('release-ip', 20, 15 * MIN, byIp), wrap(async (req, res) => {
+    const k = req.headers['x-release-key'];
+    if (!config.releaseKey || typeof k !== 'string' || !safeEq(k, config.releaseKey)) throw new HttpError(401, 'UNAUTHORIZED', 'Bad release key');
+    const r = await registerRelease(req.body || {});
+    res.status(r.created ? 201 : 200).json({ ok: true, created: r.created });
+  }));
 
   // ---------- admin ----------
   const adm = express.Router();
@@ -349,6 +419,46 @@ function createApp({ store, mailer, config }) {
 
   adm.delete('/users/:id', wrap(async (req, res) => {
     if (!(await store.deleteUser(req.params.id))) throw new HttpError(404, 'NOT_FOUND', 'No such account');
+    res.json({ ok: true });
+  }));
+
+
+  // ----- bans -----
+  const banView = (u) => ({
+    id: u.id, email: u.email, storeName: u.banned.storeName || u.storeName, reason: u.banned.reason, at: u.banned.at,
+    version: u.banned.version, files: u.banned.files || [], where: u.banned.where, deviceName: u.banned.deviceName, ip: u.banned.ip,
+    seen: !!u.banned.seen, reviewed: !!u.banned.reviewed,
+  });
+  adm.get('/bans', wrap(async (req, res) => {
+    const list = (await store.listBanned()).map(banView);
+    res.json({ ok: true, bans: list, unseen: list.filter((b) => !b.seen).length });
+  }));
+  adm.post('/bans/seen', wrap(async (req, res) => {
+    for (const u of await store.listBanned()) if (!u.banned.seen) await store.updateUser(u.id, { 'banned': { ...u.banned, seen: true } });
+    res.json({ ok: true });
+  }));
+  adm.post('/users/:id/unban', wrap(async (req, res) => {
+    const u = await store.getUserById(req.params.id);
+    if (!u || !u.banned || !u.banned.active) throw new HttpError(404, 'NOT_FOUND', 'Account is not banned');
+    await store.updateUser(u.id, { banned: { ...u.banned, active: false, resolution: 'unbanned', resolvedAt: new Date() } });
+    await store.addEvent({ at: new Date(), type: 'unban', userId: u.id, email: u.email, storeName: u.storeName, reason: u.banned.reason, version: u.banned.version, files: [] });
+    res.json({ ok: true });
+  }));
+  adm.post('/users/:id/keep-ban', wrap(async (req, res) => {
+    const u = await store.getUserById(req.params.id);
+    if (!u || !u.banned || !u.banned.active) throw new HttpError(404, 'NOT_FOUND', 'Account is not banned');
+    await store.updateUser(u.id, { banned: { ...u.banned, reviewed: true, seen: true } });
+    await store.addEvent({ at: new Date(), type: 'keep', userId: u.id, email: u.email, storeName: u.storeName, reason: u.banned.reason, version: u.banned.version, files: [] });
+    res.json({ ok: true });
+  }));
+  adm.get('/events', wrap(async (req, res) => res.json({ ok: true, events: await store.listEvents(Math.min(Number(req.query.limit) || 40, 200)) })));
+
+  // ----- releases (official file hashes per extension version) -----
+  const relView = (r) => ({ version: r.version, hash: r.hash, fileCount: Object.keys(r.files || {}).length, createdAt: r.createdAt, note: r.note || '' });
+  adm.get('/releases', wrap(async (req, res) => res.json({ ok: true, releases: (await store.listReleases()).map(relView) })));
+  adm.post('/releases', wrap(async (req, res) => { const r = await registerRelease(req.body || {}); res.status(r.created ? 201 : 200).json({ ok: true, release: relView(r.doc), created: r.created }); }));
+  adm.delete('/releases/:version', wrap(async (req, res) => {
+    if (!(await store.deleteRelease(req.params.version))) throw new HttpError(404, 'NOT_FOUND', 'No such release');
     res.json({ ok: true });
   }));
 

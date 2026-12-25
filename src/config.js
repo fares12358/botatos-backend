@@ -21,6 +21,8 @@ function getConfig(env = process.env) {
     idleTimeoutMin: num(env.SESSION_IDLE_TIMEOUT_MIN, 0),
     corsOrigins: String(env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
     extraGames: env.EXTRA_GAMES || '',
+    integrityMode: String(env.INTEGRITY_MODE || 'enforce').toLowerCase() === 'off' ? 'off' : 'enforce',
+    releaseKey: env.RELEASE_KEY || '',
     isProd: env.NODE_ENV === 'production' || !!env.VERCEL,
     
   };

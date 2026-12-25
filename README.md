@@ -19,3 +19,6 @@ Express + MongoDB Atlas auth/admin backend for the botatos_boost extension. Runs
 - Admin: one account from `.env`; httpOnly SameSite=Strict cookie, 2h; use `ADMIN_PASSWORD_HASH` (bcrypt) to avoid a plain password in env.
 - Set `SESSION_IDLE_TIMEOUT_MIN` (e.g. 15) if you want a crashed browser to free its seat automatically; default 0 = only logout/force-logout frees it.
 - Secrets are never logged. API contract: `API.md`.
+
+## Extension integrity
+Each official extension build is registered once (dashboard > Releases, or `POST /api/release/register` with `RELEASE_KEY`). Clients send `integrity {version,hash,files}`; a mismatch with a registered version bans the account and its store; missing/unknown versions are refused without a ban. See `API.md`. Set `INTEGRITY_MODE=off` to disable while rolling out.

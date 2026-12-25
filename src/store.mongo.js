@@ -15,6 +15,9 @@ async function connect(cfg) {
       const db = c.db(cfg.mongoDb);
       await db.collection('users').createIndex({ email: 1 }, { unique: true });
       await db.collection('users').createIndex({ 'activeSession.sid': 1 }, { sparse: true });
+      await db.collection('users').createIndex({ 'banned.storeNameLower': 1 }, { sparse: true });
+      await db.collection('releases').createIndex({ version: 1 }, { unique: true });
+      await db.collection('events').createIndex({ at: -1 });
       await db.collection('rate').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
       return db;
     }).catch((e) => { cached.promise = null; throw e; });
@@ -28,6 +31,8 @@ const out = (d) => (d ? { ...d, id: String(d._id), _id: undefined } : null);
 function createMongoStore(cfg) {
   const users = async () => (await connect(cfg)).collection('users');
   const rate = async () => (await connect(cfg)).collection('rate');
+  const releases = async () => (await connect(cfg)).collection('releases');
+  const events = async () => (await connect(cfg)).collection('events');
 
   return {
     async init() { await connect(cfg); },
@@ -83,6 +88,17 @@ function createMongoStore(cfg) {
       const r = await (await users()).updateOne({ _id, 'activeSession.sid': sid }, { $set: set });
       return r.matchedCount === 1;
     },
+    async getRelease(version) { return out(await (await releases()).findOne({ version })); },
+    async putRelease(doc) {
+      try { await (await releases()).insertOne({ ...doc }); return doc; }
+      catch (e) { if (e && e.code === 11000) { const err = new Error('duplicate'); err.code = 'DUP'; throw err; } throw e; }
+    },
+    async deleteRelease(version) { return (await (await releases()).deleteOne({ version })).deletedCount === 1; },
+    async listReleases() { return (await (await releases()).find({}).sort({ createdAt: -1 }).toArray()).map(out); },
+    async findActiveBanByStore(lower) { return out(await (await users()).findOne({ 'banned.active': true, 'banned.storeNameLower': lower })); },
+    async listBanned() { return (await (await users()).find({ 'banned.active': true }).sort({ 'banned.at': -1 }).toArray()).map(out); },
+    async addEvent(doc) { await (await events()).insertOne({ ...doc }); return doc; },
+    async listEvents(limit = 50) { return (await (await events()).find({}).sort({ at: -1 }).limit(limit).toArray()).map(out); },
     // Fixed-window counter shared by every serverless instance.
     async rateHit(key, windowMs) {
       const now = Date.now();

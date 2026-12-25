@@ -64,7 +64,7 @@
 
     <section id="stats" class="cards" aria-live="polite"></section>
 
-    <section class="panel">
+    <section class="panel" id="acctPanel">
       <div class="toolbar">
         <div class="field inline">
           <label for="gameFilter" data-i18n="games"></label>
@@ -87,6 +87,26 @@
           <tbody id="rows"></tbody>
         </table>
         <div id="empty" class="empty hidden"></div>
+      </div>
+    </section>
+
+    <section id="bansPanel" class="hidden">
+      <div id="banList" class="bans"></div>
+      <h2 class="sub" id="histTitle"></h2>
+      <div class="panel"><ul id="histList" class="hist"></ul></div>
+    </section>
+
+    <section id="relPanel" class="panel hidden">
+      <div class="toolbar">
+        <span class="mut" id="relNote"></span>
+        <button class="btn primary small" id="relNew"></button>
+      </div>
+      <div class="tablewrap">
+        <table id="relTbl">
+          <thead><tr><th data-i18n="relVersion"></th><th data-i18n="relHash"></th><th data-i18n="relFiles"></th><th data-i18n="relDate"></th><th><span class="sr" data-i18n="actions"></span></th></tr></thead>
+          <tbody id="relRows"></tbody>
+        </table>
+        <div id="relEmpty" class="empty hidden"></div>
       </div>
     </section>
   </main>
@@ -185,6 +205,22 @@
       <button type="button" class="btn primary" id="kCopy" data-i18n="copyAll"></button>
     </div>
   </div>
+</dialog>
+
+
+<!-- ============ Register release ============ -->
+<dialog id="relDlg" class="modal" aria-labelledby="rTitle">
+  <form id="relForm" class="m-body" novalidate>
+    <h2 id="rTitle" data-i18n="regRelease"></h2>
+    <p class="mut" data-i18n="relHelp"></p>
+    <input type="file" id="relFile" accept=".json,application/json">
+    <textarea id="relText" rows="8" spellcheck="false" dir="ltr" placeholder='{"version":"1.0.0","hash":"...","files":{...}}'></textarea>
+    <p id="relErr" class="err" role="alert"></p>
+    <div class="row end">
+      <button type="button" class="btn" id="relCancel" data-i18n="cancel"></button>
+      <button class="btn primary" data-i18n="regRelease"></button>
+    </div>
+  </form>
 </dialog>
 
 <div id="menu" class="menu hidden" role="menu"></div>
