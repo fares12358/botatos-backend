@@ -58,6 +58,11 @@ A ban: stores time, email, store name, version, changed files (path + changed/mi
 On `ACCOUNT_BANNED` the extension must stop the bot, clear tokens and show the message. On `VERSION_UNKNOWN` / `INTEGRITY_REQUIRED` show "update the extension" and do not retry in a loop.
 Set `INTEGRITY_MODE=off` on the server to disable the check (testing/rollout). Note: this is tamper *detection* done by code the user controls; it stops casual edits, not a determined attacker who rewrites the check.
 
+## Forced update (old versions)
+The admin can switch "Force update" on (dashboard > Releases) and set "allowed older versions" N (default 5, 0 = newest only). The newest registered release (semver order, so 1.10.0 > 1.2.0) plus the N releases before it may use the service. With the switch off every registered version works.
+A version outside the allowed set gets **403 `UPDATE_REQUIRED`** at login and at `/api/auth/session` (the session is ended), body: `{ ok:false, code:"UPDATE_REQUIRED", message, version, latest, minVersion }`. It never bans. Order of checks: ban state, integrity (a modified old version is still banned, an unregistered one gets `VERSION_UNKNOWN`), then the update policy.
+On `UPDATE_REQUIRED` the extension must stop the bot, clear tokens, and tell the user to update to `latest` (do not retry in a loop). Admin API: `GET /admin/api/releases` (also returns `policy` and each release `state`: latest / allowed / blocked), `PUT /admin/api/settings {forceUpdate?: bool, allowedOlder?: 0-50}`.
+
 ## Games
 Ids: `lol, tft, wildrift, valorant, cs2, dota2, overwatch2, apex, rocketleague, wow, fortnite, rainbow6, marvelrivals, mobilelegends` (+ `EXTRA_GAMES` env). The extension must refuse to add/activate any game not in `profile.games`.
 

@@ -166,6 +166,35 @@ function createApp({ store, mailer, config }) {
     await banUser(u, { version: i.version, hash: i.hash, files: changed, where, ip: req.ip, deviceName });
   }
 
+
+  // ---------- forced update ----------
+  const verKey = (v) => String(v).split(/[.+_-]/).map((x) => (/^\d+$/.test(x) ? [0, Number(x)] : [-1, x]));
+  function cmpVer(a, b) {
+    const A = verKey(a), B = verKey(b);
+    for (let i = 0; i < Math.max(A.length, B.length); i++) {
+      const x = A[i] || [0, 0], y = B[i] || [0, 0];
+      if (x[0] !== y[0]) return x[0] - y[0];
+      if (x[1] < y[1]) return -1; if (x[1] > y[1]) return 1;
+    }
+    return 0;
+  }
+  // Newest registered release + `allowedOlder` before it (semver order) may be used. forceUpdate off = every registered version.
+  async function versionPolicy() {
+    const st = (await store.getSettings()) || {};
+    const forceUpdate = !!st.forceUpdate;
+    const allowedOlder = Number.isInteger(st.allowedOlder) ? st.allowedOlder : 5;
+    const versions = (await store.listReleases()).map((r) => r.version).sort((a, b) => cmpVer(b, a));
+    const allowed = forceUpdate ? versions.slice(0, allowedOlder + 1) : versions;
+    return { forceUpdate, allowedOlder, versions, allowed, latest: versions[0] || null, minVersion: allowed[allowed.length - 1] || null };
+  }
+  // Never bans. Unknown versions are handled (and refused) by integrityGate.
+  async function updateGate(input) {
+    if (!input || typeof input.version !== 'string') return;
+    const p = await versionPolicy();
+    if (!p.forceUpdate || !p.versions.includes(input.version) || p.allowed.includes(input.version)) return;
+    throw new HttpError(403, 'UPDATE_REQUIRED', 'This extension version is too old. Update to the latest version.', { version: input.version, latest: p.latest, minVersion: p.minVersion });
+  }
+
   const accessToken = (u, sid) => jwt.sign({ sid }, config.jwtSecret, {
     algorithm: 'HS256', subject: u.id, audience: 'ext', issuer: 'botatos', expiresIn: config.accessTokenMin * 60,
   });
@@ -210,6 +239,7 @@ function createApp({ store, mailer, config }) {
 
     await banGate(u);
     await integrityGate(u, b.integrity, 'login', req, deviceName);
+    await updateGate(b.integrity);
 
     const sid = rand(16);
     const rt = newRefresh(sid);
@@ -241,7 +271,8 @@ function createApp({ store, mailer, config }) {
     try {
       await banGate(user);
       await integrityGate(user, b.integrity, 'session', req, user.activeSession && user.activeSession.deviceName);
-    } catch (e) { if (e instanceof HttpError && e.code === 'ACCOUNT_BANNED') await store.clearSession(user.id, sid); throw e; }
+      await updateGate(b.integrity);
+    } catch (e) { if (e instanceof HttpError && (e.code === 'ACCOUNT_BANNED' || e.code === 'UPDATE_REQUIRED')) await store.clearSession(user.id, sid); throw e; }
     await store.updateSessionIfSid(user.id, sid, { lastSeen: new Date(), ip: req.ip || '' });
     res.json({ ok: true, profile: profile(user) });
   }));
@@ -455,7 +486,24 @@ function createApp({ store, mailer, config }) {
 
   // ----- releases (official file hashes per extension version) -----
   const relView = (r) => ({ version: r.version, hash: r.hash, fileCount: Object.keys(r.files || {}).length, createdAt: r.createdAt, note: r.note || '' });
-  adm.get('/releases', wrap(async (req, res) => res.json({ ok: true, releases: (await store.listReleases()).map(relView) })));
+  const policyView = (p) => ({ forceUpdate: p.forceUpdate, allowedOlder: p.allowedOlder, latest: p.latest, minVersion: p.minVersion });
+  adm.get('/releases', wrap(async (req, res) => {
+    const p = await versionPolicy();
+    const list = (await store.listReleases()).sort((a, b) => cmpVer(b.version, a.version))
+      .map((r) => ({ ...relView(r), state: r.version === p.latest ? 'latest' : p.allowed.includes(r.version) ? 'allowed' : 'blocked' }));
+    res.json({ ok: true, releases: list, policy: policyView(p) });
+  }));
+  adm.get('/settings', wrap(async (req, res) => res.json({ ok: true, policy: policyView(await versionPolicy()) })));
+  adm.put('/settings', wrap(async (req, res) => {
+    const b = req.body || {}; const set = {};
+    if (b.forceUpdate !== undefined) { if (typeof b.forceUpdate !== 'boolean') throw new HttpError(400, 'INVALID_INPUT', 'forceUpdate must be true or false'); set.forceUpdate = b.forceUpdate; }
+    if (b.allowedOlder !== undefined) {
+      if (!Number.isInteger(b.allowedOlder) || b.allowedOlder < 0 || b.allowedOlder > 50) throw new HttpError(400, 'INVALID_INPUT', 'allowedOlder must be an integer 0-50');
+      set.allowedOlder = b.allowedOlder;
+    }
+    await store.setSettings(set);
+    res.json({ ok: true, policy: policyView(await versionPolicy()) });
+  }));
   adm.post('/releases', wrap(async (req, res) => { const r = await registerRelease(req.body || {}); res.status(r.created ? 201 : 200).json({ ok: true, release: relView(r.doc), created: r.created }); }));
   adm.delete('/releases/:version', wrap(async (req, res) => {
     if (!(await store.deleteRelease(req.params.version))) throw new HttpError(404, 'NOT_FOUND', 'No such release');

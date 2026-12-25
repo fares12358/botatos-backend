@@ -142,6 +142,18 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 .badge.new{background:var(--acc);color:var(--ink)}
 .mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;display:inline-block}
 
+/* ---- update policy ---- */
+.policy{padding:16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.policy h2{font-size:15px}
+.policy-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.switch{display:inline-flex;gap:10px;align-items:center;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:inset-inline-start .15s,background .15s}
+.switch input:checked{background:var(--acc);border-color:var(--acc)}
+.switch input:checked::after{inset-inline-start:20px;background:var(--ink)}
+.switch input:focus-visible{outline:2px solid var(--acc-t);outline-offset:2px}
+input.num{width:84px}
+
 /* ---- menu ---- */
 .menu{position:fixed;z-index:60;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--shadow);display:grid}
 .menu button{background:transparent;border:0;border-radius:8px;padding:8px 10px;text-align:start;cursor:pointer;min-height:36px}

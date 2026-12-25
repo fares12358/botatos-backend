@@ -32,6 +32,7 @@ function createMongoStore(cfg) {
   const users = async () => (await connect(cfg)).collection('users');
   const rate = async () => (await connect(cfg)).collection('rate');
   const releases = async () => (await connect(cfg)).collection('releases');
+  const settingsC = async () => (await connect(cfg)).collection('settings');
   const events = async () => (await connect(cfg)).collection('events');
 
   return {
@@ -97,6 +98,8 @@ function createMongoStore(cfg) {
     async listReleases() { return (await (await releases()).find({}).sort({ createdAt: -1 }).toArray()).map(out); },
     async findActiveBanByStore(lower) { return out(await (await users()).findOne({ 'banned.active': true, 'banned.storeNameLower': lower })); },
     async listBanned() { return (await (await users()).find({ 'banned.active': true }).sort({ 'banned.at': -1 }).toArray()).map(out); },
+    async getSettings() { return (await (await settingsC()).findOne({ _id: 'main' })) || {}; },
+    async setSettings(set) { await (await settingsC()).updateOne({ _id: 'main' }, { $set: set }, { upsert: true }); return this.getSettings(); },
     async addEvent(doc) { await (await events()).insertOne({ ...doc }); return doc; },
     async listEvents(limit = 50) { return (await (await events()).find({}).sort({ at: -1 }).limit(limit).toArray()).map(out); },
     // Fixed-window counter shared by every serverless instance.

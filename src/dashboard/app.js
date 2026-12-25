@@ -3,7 +3,7 @@
   const DAY = 86400000;
   const T = {
     ar: {
-      title: 'لوحة تحكم Autorado', loginTitle: 'لوحة التحكم', email: 'الإيميل', password: 'الباسورد', signin: 'دخول', signout: 'خروج',
+      title: 'لوحة تحكم Autorado_Boost', loginTitle: 'لوحة التحكم', email: 'الإيميل', password: 'الباسورد', signin: 'دخول', signout: 'خروج',
       showPw: 'إظهار/إخفاء الباسورد', theme: 'تبديل المظهر', search: 'بحث بالإيميل أو المتجر أو الملاحظة...', newUser: '+ حساب جديد',
       account: 'الحساب', store: 'المتجر', games: 'الألعاب', sub: 'الاشتراك', device: 'الجهاز', status: 'الحالة', actions: 'إجراءات',
       sort: 'ترتيب', refresh: 'تحديث', all: 'كل الحسابات', online: 'متصل الآن', soon: 'ينتهي قريباً', expired: 'منتهي', disabledV: 'معطّل',
@@ -33,11 +33,12 @@
       unbanned: 'تم فك الحظر', kept: 'تم الإبقاء على الحظر', noBans: 'لا توجد حسابات محظورة', noBansS: 'سيظهر هنا أي حساب يعدّل ملفات الإضافة.',
       history: 'السجل', evBan: 'حظر', evUnban: 'فك حظر', evKeep: 'إبقاء الحظر', newBan: 'حساب جديد تم حظره بسبب تعديل الملفات', kChanged: 'معدّل', kMissing: 'ناقص', kExtra: 'زائد',
       relVersion: 'الإصدار', relHash: 'البصمة', relFiles: 'الملفات', relDate: 'تاريخ التسجيل', regRelease: 'تسجيل إصدار', relHelp: 'ارفع أو الصق ملف dist/integrity.json الناتج عن npm run release.',
-      relNote: 'الإصدارات المسجّلة هي النسخ الرسمية. أي إصدار غير مسجّل يُرفض دخوله بدون حظر.', relDelT: 'حذف هذا الإصدار؟', relDelX: 'سيُرفض الدخول بهذا الإصدار (VERSION_UNKNOWN) حتى تسجّله من جديد.',
+      relNote: 'الإصدارات المسجّلة هي النسخ الرسمية. أي إصدار غير مسجّل يُرفض دخوله بدون حظر.', relDel: 'حذف', pTitle: 'فرض التحديث', pForce: 'فرض التحديث (منع الإصدارات القديمة)', pOlder: 'عدد الإصدارات القديمة المسموحة', pSaved: 'تم حفظ سياسة التحديث',
+      pOff: 'متوقف: كل الإصدارات المسجّلة تعمل.', pNone: 'لا توجد إصدارات مسجّلة بعد.', stLatest: 'الأحدث', stAllowed: 'مسموح', stBlocked: 'محظور من الدخول (يجب التحديث)', relDelT: 'حذف هذا الإصدار؟', relDelX: 'سيُرفض الدخول بهذا الإصدار (VERSION_UNKNOWN) حتى تسجّله من جديد.',
       relOk: 'تم تسجيل الإصدار', relSame: 'الإصدار مسجّل بنفس البصمة', relExists: 'هذا الإصدار مسجّل بملفات مختلفة. احذفه أولاً أو غيّر رقم الإصدار', relBadJson: 'JSON غير صالح', relEmptyT: 'لا توجد إصدارات مسجّلة', relEmptyS: 'سجّل أول إصدار رسمي قبل تفعيل الفحص.',
     },
     en: {
-      title: 'Autorado Admin', loginTitle: 'Admin dashboard', email: 'Email', password: 'Password', signin: 'Sign in', signout: 'Sign out',
+      title: 'Autorado_Boost Admin', loginTitle: 'Admin dashboard', email: 'Email', password: 'Password', signin: 'Sign in', signout: 'Sign out',
       showPw: 'Show/hide password', theme: 'Toggle theme', search: 'Search email, store or note...', newUser: '+ New account',
       account: 'Account', store: 'Store', games: 'Games', sub: 'Subscription', device: 'Device', status: 'Status', actions: 'Actions',
       sort: 'Sort', refresh: 'Refresh', all: 'All accounts', online: 'Online now', soon: 'Expiring soon', expired: 'Expired', disabledV: 'Disabled',
@@ -67,7 +68,8 @@
       unbanned: 'Account unbanned', kept: 'Kept banned', noBans: 'No banned accounts', noBansS: 'Any account that modifies the extension files shows up here.',
       history: 'History', evBan: 'Banned', evUnban: 'Unbanned', evKeep: 'Kept banned', newBan: 'New account banned for modified files', kChanged: 'changed', kMissing: 'missing', kExtra: 'extra',
       relVersion: 'Version', relHash: 'Hash', relFiles: 'Files', relDate: 'Registered', regRelease: 'Register release', relHelp: 'Upload or paste dist/integrity.json produced by npm run release.',
-      relNote: 'Registered releases are the official builds. An unregistered version is refused without a ban.', relDelT: 'Delete this release?', relDelX: 'Logins with this version are refused (VERSION_UNKNOWN) until you register it again.',
+      relNote: 'Registered releases are the official builds. An unregistered version is refused without a ban.', relDel: 'Delete', pTitle: 'Forced update', pForce: 'Force update (block old versions)', pOlder: 'Allowed older versions', pSaved: 'Update policy saved',
+      pOff: 'Off: every registered version works.', pNone: 'No releases registered yet.', stLatest: 'Latest', stAllowed: 'Allowed', stBlocked: 'Blocked (must update)', relDelT: 'Delete this release?', relDelX: 'Logins with this version are refused (VERSION_UNKNOWN) until you register it again.',
       relOk: 'Release registered', relSame: 'Already registered with the same hash', relExists: 'This version is registered with different files. Delete it first or bump the version', relBadJson: 'Invalid JSON', relEmptyT: 'No releases registered', relEmptyS: 'Register the first official release before enforcing the check.',
     },
   };
@@ -484,7 +486,8 @@
   // ---------- releases ----------
   async function renderReleases() {
     $('relNew').textContent = t('regRelease'); $('relNote').textContent = t('relNote');
-    if (!S.releases) { try { S.releases = (await api('GET', '/releases')).releases; } catch (e) { toast(e.message, true); S.releases = []; } render(); return; }
+    if (!S.releases) { try { const r = await api('GET', '/releases'); S.releases = r.releases; S.policy = r.policy; } catch (e) { toast(e.message, true); S.releases = []; S.policy = S.policy || { forceUpdate: false, allowedOlder: 5 }; } render(); return; }
+    syncPolicy();
     const b = $('relRows'); b.textContent = '';
     $('relEmpty').classList.toggle('hidden', !!S.releases.length); $('relTbl').classList.toggle('hidden', !S.releases.length);
     if (!S.releases.length) { const e = $('relEmpty'); e.textContent = ''; e.append(el('b', '', t('relEmptyT')), el('span', '', t('relEmptyS'))); }
@@ -493,12 +496,40 @@
       const c2 = cell(t('relHash')); c2.append(el('span', 'mono', r.hash.slice(0, 16) + '…'));
       const c3 = cell(t('relFiles')); c3.append(el('span', '', nfmt(r.fileCount)));
       const c4 = cell(t('relDate')); c4.append(el('span', '', cairoTime(r.createdAt)));
-      const c5 = cell(t('actions'), 'acts-cell'); const d = el('button', 'btn small danger', t('del')); d.type = 'button'; d.onclick = () => delRelease(r);
-      c5.append(d); tr.append(c1, c2, c3, c4, c5); b.append(tr);
+      const c6 = cell(t('status')); const forced = S.policy && S.policy.forceUpdate;
+      c6.append(el('span', 'badge ' + (r.state === 'blocked' ? 'bad' : r.state === 'latest' ? 'ok' : 'off'), r.state === 'blocked' ? t('stBlocked') : r.state === 'latest' ? t('stLatest') : t('stAllowed')));
+      const c5 = cell(t('actions'), 'acts-cell'); const d = el('button', 'btn small danger', t('relDel')); d.type = 'button'; d.onclick = () => delRelease(r);
+      c5.append(d); tr.append(c1, c2, c3, c4, c6, c5); b.append(tr);
     });
   }
+
+  // ---------- update policy ----------
+  const pn = () => { const n = parseInt($('pOlder').value, 10); return Number.isInteger(n) ? Math.min(50, Math.max(0, n)) : NaN; };
+  function policyHint() {
+    const vs = (S.releases || []).map((r) => r.version); const on = $('pForce').checked; const n = pn();
+    if (!vs.length) return t('pNone');
+    if (!on) return t('pOff');
+    if (Number.isNaN(n)) return '';
+    const allowed = vs.slice(0, n + 1);
+    return lang === 'ar'
+      ? `الأحدث ${vs[0]} + ${nfmt(n)} إصدار قبله. أقدم إصدار مسموح: ${allowed[allowed.length - 1]}. أي إصدار أقدم يُمنع من الدخول ويُطلب منه التحديث.`
+      : `Latest ${vs[0]} + ${n} before it. Oldest allowed: ${allowed[allowed.length - 1]}. Anything older cannot log in and must update.`;
+  }
+  function policyDirty() { const p = S.policy || {}; return $('pForce').checked !== !!p.forceUpdate || pn() !== p.allowedOlder; }
+  function syncPolicy() {
+    const p = S.policy || { forceUpdate: false, allowedOlder: 5 };
+    if (!S.policyEditing) { $('pForce').checked = !!p.forceUpdate; $('pOlder').value = p.allowedOlder; }
+    $('pHint').textContent = policyHint(); $('pSave').disabled = !policyDirty() || Number.isNaN(pn());
+  }
+  ['pForce', 'pOlder'].forEach((id) => $(id).addEventListener('input', () => { S.policyEditing = true; syncPolicy(); }));
+  $('pSave').onclick = async () => {
+    try {
+      const r = await api('PUT', '/settings', { forceUpdate: $('pForce').checked, allowedOlder: pn() });
+      S.policy = r.policy; S.policyEditing = false; S.releases = null; toast(t('pSaved')); render();
+    } catch (e) { toast(e.message, true); }
+  };
   async function delRelease(r) {
-    if (!(await confirmBox(t('relDelT'), t('relDelX') + '\n' + r.version, t('del'), true))) return;
+    if (!(await confirmBox(t('relDelT'), t('relDelX') + '\n' + r.version, t('relDel'), true))) return;
     try { await api('DELETE', `/releases/${encodeURIComponent(r.version)}`); S.releases = null; toast(t('deleted')); render(); } catch (e) { toast(e.message, true); }
   }
   $('relNew').onclick = () => { $('relText').value = ''; $('relFile').value = ''; $('relErr').textContent = ''; $('relDlg').showModal(); };

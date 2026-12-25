@@ -1,6 +1,6 @@
-# botatos_backend
+# Autorado_Boost backend
 
-Express + MongoDB Atlas auth/admin backend for the botatos_boost extension. Runs on Vercel serverless (`api/index.js`, `vercel.json`) or locally.
+Express + MongoDB Atlas auth/admin backend for the Autorado_Boost extension. Runs on Vercel serverless (`api/index.js`, `vercel.json`) or locally.
 
 ## Run locally
 1. `npm install`

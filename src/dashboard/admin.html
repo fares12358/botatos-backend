@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Autorado Admin</title>
+<title>Autorado_Boost Admin</title>
 <link rel="icon" href="/admin/assets/favicon.ico" sizes="48x48">
 <link rel="icon" href="/admin/assets/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/admin/assets/favicon-32.png">
@@ -97,13 +97,22 @@
     </section>
 
     <section id="relPanel" class="panel hidden">
+      <div class="policy">
+        <h2 data-i18n="pTitle"></h2>
+        <div class="policy-row">
+          <label class="switch"><input type="checkbox" id="pForce"><span data-i18n="pForce"></span></label>
+          <div class="field inline"><label for="pOlder" data-i18n="pOlder"></label><input id="pOlder" class="num" type="number" min="0" max="50" step="1" inputmode="numeric" dir="ltr"></div>
+          <button class="btn primary small" id="pSave" data-i18n="save"></button>
+        </div>
+        <p class="hint" id="pHint"></p>
+      </div>
       <div class="toolbar">
         <span class="mut" id="relNote"></span>
         <button class="btn primary small" id="relNew"></button>
       </div>
       <div class="tablewrap">
         <table id="relTbl">
-          <thead><tr><th data-i18n="relVersion"></th><th data-i18n="relHash"></th><th data-i18n="relFiles"></th><th data-i18n="relDate"></th><th><span class="sr" data-i18n="actions"></span></th></tr></thead>
+          <thead><tr><th data-i18n="relVersion"></th><th data-i18n="relHash"></th><th data-i18n="relFiles"></th><th data-i18n="relDate"></th><th data-i18n="status"></th><th><span class="sr" data-i18n="actions"></span></th></tr></thead>
           <tbody id="relRows"></tbody>
         </table>
         <div id="relEmpty" class="empty hidden"></div>
