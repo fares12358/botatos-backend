@@ -214,6 +214,20 @@ function createApp({ store, mailer, config, telegram }) {
     const allowed = forceUpdate ? versions.slice(0, allowedOlder + 1) : versions;
     return { forceUpdate, allowedOlder, versions, allowed, latest: versions[0] || null, minVersion: allowed[allowed.length - 1] || null };
   }
+  // Info for the extension's Updates tab: how far behind is the version it runs (by registered releases), and the cut-off.
+  async function releaseInfo(version) {
+    const p = await versionPolicy();
+    if (!p.latest) return null;
+    const known = typeof version === 'string' && p.versions.includes(version);
+    return {
+      latest: p.latest,
+      behind: known ? p.versions.indexOf(version) : 0,
+      forced: p.forceUpdate,
+      allowedOlder: p.forceUpdate ? p.allowedOlder : null,
+      minVersion: p.forceUpdate ? p.minVersion : null,
+    };
+  }
+  const verOf = (b) => (b && b.integrity && typeof b.integrity.version === 'string' ? b.integrity.version.slice(0, 32) : null);
   // Never bans. Unknown versions are handled (and refused) by integrityGate.
   async function updateGate(input) {
     if (!input || typeof input.version !== 'string') return;
@@ -272,7 +286,7 @@ function createApp({ store, mailer, config, telegram }) {
     const rt = newRefresh(sid);
     const now = new Date();
     const session = {
-      sid, deviceId: b.deviceId, deviceName, ip: req.ip || '', createdAt: now, lastSeen: now,
+      sid, deviceId: b.deviceId, deviceName, ip: req.ip || '', createdAt: now, lastSeen: now, version: verOf(b),
       refreshHash: rt.hash, refreshExpiresAt: refreshExpiry(),
     };
     const idleCutoff = config.idleTimeoutMin > 0 ? new Date(Date.now() - config.idleTimeoutMin * MIN) : null;
@@ -284,7 +298,7 @@ function createApp({ store, mailer, config, telegram }) {
       });
     }
     await store.updateUser(u.id, { lastLoginAt: now });
-    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: await profileFor(u) });
+    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: await profileFor(u), release: await releaseInfo(verOf(b)) });
   }));
 
   // Heartbeat + entitlement check. Call on start and every few minutes; the bot must stop on any non-200.
@@ -300,8 +314,8 @@ function createApp({ store, mailer, config, telegram }) {
       await integrityGate(user, b.integrity, 'session', req, user.activeSession && user.activeSession.deviceName);
       await updateGate(b.integrity);
     } catch (e) { if (e instanceof HttpError && (e.code === 'ACCOUNT_BANNED' || e.code === 'UPDATE_REQUIRED')) { await ended(user, e.code); await store.clearSession(user.id, sid); } throw e; }
-    await store.updateSessionIfSid(user.id, sid, { lastSeen: new Date(), ip: req.ip || '' });
-    res.json({ ok: true, profile: await profileFor(user) });
+    await store.updateSessionIfSid(user.id, sid, { lastSeen: new Date(), ip: req.ip || '', ...(verOf(b) ? { version: verOf(b) } : {}) });
+    res.json({ ok: true, profile: await profileFor(user), release: await releaseInfo(verOf(b)) });
   }));
 
   ext.post('/refresh', limit('refresh-ip', 120, 15 * MIN, byIp), wrap(async (req, res) => {
@@ -318,7 +332,7 @@ function createApp({ store, mailer, config, telegram }) {
     const rt = newRefresh(sid);
     const ok = await store.updateSessionIfSid(u.id, sid, { refreshHash: rt.hash, refreshExpiresAt: refreshExpiry(), lastSeen: new Date() });
     if (!ok) throw new HttpError(401, 'SESSION_REPLACED', 'Session is no longer active.');
-    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: await profileFor(u) });
+    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: await profileFor(u), release: await releaseInfo((u.activeSession && u.activeSession.version) || verOf(req.body)) });
   }));
 
   ext.post('/logout', wrap(async (req, res) => {

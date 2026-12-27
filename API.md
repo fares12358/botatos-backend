@@ -99,3 +99,9 @@ Admin: `PATCH /admin/api/users/:id { telegramChatId }` ("" clears), `POST /admin
 
 ## Session end history
 Every server-side end of a session adds a history event `type:"session_end"` with `reason`: `LOGOUT_BY_EXTENSION`, `ADMIN_FORCE_LOGOUT`, `ADMIN_EDIT`, `PASSWORD_RESET`, `ACCOUNT_DISABLED`, `SUBSCRIPTION_EXPIRED`, `ACCOUNT_BANNED`, `UPDATE_REQUIRED`. Shown in the dashboard history.
+
+## `release` object (login, /session, /refresh 200 answers)
+Top level, next to `profile`: `release: { latest, behind, forced, allowedOlder, minVersion }` or `null` when no release is registered.
+- `latest`: newest registered version. `behind`: how many registered releases are newer than the version the extension sent (0 = latest; 0 too if the version is unknown). `forced`: the Force update switch. `allowedOlder` and `minVersion`: numbers/strings only when `forced` is true, otherwise `null`.
+- Releases left before cut-off = `allowedOlder - behind` (when forced).
+- The version comes from `integrity.version` in the body; `/refresh` has no integrity, so the server uses the version remembered from login/session.

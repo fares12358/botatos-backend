@@ -74,3 +74,17 @@ test('releases list shows state; settings are validated and admin-only', async (
   await policy(adm, { forceUpdate: 'yes' }).expect(400);
   await c.agent.put('/admin/api/settings').set(H).send({ forceUpdate: true }).expect(401);
 });
+
+test('release info on login, session and refresh', async () => {
+  const { c, adm } = await ready();
+  let l = await lg(c, '1.0.0').expect(200);
+  assert.deepEqual(l.body.release, { latest: '1.10.0', behind: 2, forced: false, allowedOlder: null, minVersion: null });
+  await policy(adm, { forceUpdate: true, allowedOlder: 2 }).expect(200);
+  const s = await c.agent.post('/api/auth/session').set('Authorization', 'Bearer ' + l.body.accessToken).send({ integrity: official('1.0.0') }).expect(200);
+  assert.deepEqual(s.body.release, { latest: '1.10.0', behind: 2, forced: true, allowedOlder: 2, minVersion: '1.0.0' });
+  const r = await c.agent.post('/api/auth/refresh').send({ refreshToken: l.body.refreshToken }).expect(200);
+  assert.equal(r.body.release.behind, 2); // version remembered from login/session
+  await policy(adm, { forceUpdate: true, allowedOlder: 0 }).expect(200);
+  const g = await c.agent.post('/api/auth/session').set('Authorization', 'Bearer ' + r.body.accessToken).send({ integrity: official('1.0.0') });
+  assert.equal(g.status, 403); assert.equal(g.body.code, 'UPDATE_REQUIRED');
+});
