@@ -9,6 +9,7 @@
       sort: 'ترتيب', refresh: 'تحديث', all: 'كل الحسابات', online: 'متصل الآن', soon: 'ينتهي قريباً', expired: 'منتهي', disabledV: 'معطّل',
       active: 'نشط', permanent: 'دائم', untilDate: 'حتى تاريخ', fromToday: 'من اليوم', storeName: 'اسم حساب البائع على Eldorado',
       storeHint: 'البوت يعمل فقط على هذا الاسم (غير حساس لحالة الأحرف).', note: 'ملاحظة', disabled: 'الحساب معطّل (لا يستطيع الدخول)',
+      tgChat: 'Telegram chat id', tgHint: 'اختياري. المستخدم يفتح البوت ويضغط Start فيرد برقم الشات. كل حساب له رقمه والبوت واحد.', tgTest: 'اختبار Telegram', tgSent: 'تم إرسال رسالة الاختبار',
       cancel: 'إلغاء', save: 'حفظ', gen: 'توليد', close: 'إغلاق', edit: 'تعديل', more: 'المزيد', selectAll: 'تحديد الكل', selectNone: 'إلغاء التحديد',
       createTitle: 'حساب جديد', editTitle: 'تعديل الحساب', pwCreate: 'الباسورد (احفظه وأرسله للمستخدم)', pwEdit: 'باسورد جديد (اتركه فارغاً بدون تغيير)',
       noDevice: 'غير متصل', idle: 'خامل', seen: 'آخر نشاط', today: 'اليوم', left: 'متبقي', ago: 'منذ', ended: 'انتهى منذ', never: 'بدون جهاز',
@@ -31,7 +32,7 @@
       banLogin: 'عند تسجيل الدخول', banSession: 'أثناء الجلسة', banDev: 'الجهاز', newBadge: 'جديد', keptBadge: 'تم الإبقاء على الحظر', cairo: 'توقيت القاهرة',
       unban: 'فك الحظر', keepBan: 'إبقاء الحظر', unbanTitle: 'فك حظر هذا الحساب؟', unbanText: 'سيستطيع الدخول إذا كانت ملفاته سليمة. إن كانت لا تزال معدّلة سيُحظر مرة أخرى فوراً.',
       unbanned: 'تم فك الحظر', kept: 'تم الإبقاء على الحظر', noBans: 'لا توجد حسابات محظورة', noBansS: 'سيظهر هنا أي حساب يعدّل ملفات الإضافة.',
-      history: 'السجل', evBan: 'حظر', evUnban: 'فك حظر', evKeep: 'إبقاء الحظر', newBan: 'حساب جديد تم حظره بسبب تعديل الملفات', kChanged: 'معدّل', kMissing: 'ناقص', kExtra: 'زائد',
+      history: 'السجل', evBan: 'حظر', evSess: 'انتهت جلسة', evUnban: 'فك حظر', evKeep: 'إبقاء الحظر', newBan: 'حساب جديد تم حظره بسبب تعديل الملفات', kChanged: 'معدّل', kMissing: 'ناقص', kExtra: 'زائد',
       relVersion: 'الإصدار', relHash: 'البصمة', relFiles: 'الملفات', relDate: 'تاريخ التسجيل', regRelease: 'تسجيل إصدار', relHelp: 'ارفع أو الصق ملف dist/integrity.json الناتج عن npm run release.',
       relNote: 'الإصدارات المسجّلة هي النسخ الرسمية. أي إصدار غير مسجّل يُرفض دخوله بدون حظر.', gamesView: 'قائمة الألعاب', gamesSub: 'ألعاب Eldorado (الاسم + المعرّف). الحسابات تختار منها الألعاب المسموحة.', gSearch: 'ابحث عن لعبة...', gSel: 'محدد', gShown: 'ظاهر',
       gName: 'اسم اللعبة', gId: 'معرّف Eldorado (ID)', gSlug: 'الرمز (slug)', gAlias: 'الاسم المستعار في الرابط (اختياري)', gUsed: 'حسابات', gSource: 'المصدر',
@@ -49,6 +50,7 @@
       sort: 'Sort', refresh: 'Refresh', all: 'All accounts', online: 'Online now', soon: 'Expiring soon', expired: 'Expired', disabledV: 'Disabled',
       active: 'Active', permanent: 'Permanent', untilDate: 'Until date', fromToday: 'from today', storeName: 'Eldorado seller store name',
       storeHint: 'The bot only works for this store name (case-insensitive).', note: 'Note', disabled: 'Account disabled (cannot log in)',
+      tgChat: 'Telegram chat id', tgHint: 'Optional. The user opens the bot and presses Start; it replies with the chat id. One shared bot, one chat id per account.', tgTest: 'Test Telegram', tgSent: 'Test message sent',
       cancel: 'Cancel', save: 'Save', gen: 'Generate', close: 'Close', edit: 'Edit', more: 'More', selectAll: 'Select all', selectNone: 'Clear',
       createTitle: 'New account', editTitle: 'Edit account', pwCreate: 'Password (save it and send it to the user)', pwEdit: 'New password (leave empty to keep)',
       noDevice: 'Not connected', idle: 'Idle', seen: 'Last seen', today: 'today', left: 'left', ago: 'ago', ended: 'ended', never: 'No device',
@@ -71,7 +73,7 @@
       banLogin: 'at login', banSession: 'during a session', banDev: 'Device', newBadge: 'New', keptBadge: 'Kept banned', cairo: 'Cairo time',
       unban: 'Unban', keepBan: 'Keep banned', unbanTitle: 'Unban this account?', unbanText: 'It can log in again if its files are intact. If they are still modified it is banned again immediately.',
       unbanned: 'Account unbanned', kept: 'Kept banned', noBans: 'No banned accounts', noBansS: 'Any account that modifies the extension files shows up here.',
-      history: 'History', evBan: 'Banned', evUnban: 'Unbanned', evKeep: 'Kept banned', newBan: 'New account banned for modified files', kChanged: 'changed', kMissing: 'missing', kExtra: 'extra',
+      history: 'History', evBan: 'Banned', evSess: 'Session ended', evUnban: 'Unbanned', evKeep: 'Kept banned', newBan: 'New account banned for modified files', kChanged: 'changed', kMissing: 'missing', kExtra: 'extra',
       relVersion: 'Version', relHash: 'Hash', relFiles: 'Files', relDate: 'Registered', regRelease: 'Register release', relHelp: 'Upload or paste dist/integrity.json produced by npm run release.',
       relNote: 'Registered releases are the official builds. An unregistered version is refused without a ban.', gamesView: 'Games catalog', gamesSub: 'Eldorado games (name + id). Accounts pick their allowed games from here.', gSearch: 'Search games...', gSel: 'selected', gShown: 'shown',
       gName: 'Game name', gId: 'Eldorado game ID', gSlug: 'Slug', gAlias: 'URL alias (optional)', gUsed: 'Accounts', gSource: 'Source',
@@ -320,6 +322,7 @@
     if (u.banned) item(t('unban'), () => unban({ id: u.id, email: u.email }));
     item(u.disabled ? t('enable') : t('disable'), () => toggleActive(u));
     item(t('kick'), () => kick(u), { disabled: !u.device });
+    item(t('tgTest'), async () => { try { await api('POST', `/users/${u.id}/telegram-test`); toast(t('tgSent')); } catch (e) { toast(e.message, true); } }, { disabled: !u.telegramChatId });
     item(t('resetPw'), () => resetPw(u));
     item(t('copyEmail'), () => copy(u.email));
     m.append(el('hr'));
@@ -406,7 +409,7 @@
     $('pwLabel').textContent = u ? t('pwEdit') : t('pwCreate');
     const x = form().elements;
     x.email.value = u ? u.email : ''; x.password.value = u ? '' : genPw();
-    x.storeName.value = u ? u.storeName : ''; x.note.value = u ? u.note : ''; x.disabled.checked = u ? u.disabled : false;
+    x.storeName.value = u ? u.storeName : ''; x.note.value = u ? u.note : ''; x.telegramChatId.value = u ? (u.telegramChatId || '') : ''; x.disabled.checked = u ? u.disabled : false;
     const perm = u ? u.permanent : false;
     form().querySelector('input[value=perm]').checked = perm; form().querySelector('input[value=date]').checked = !perm;
     x.expiresAt.value = u && u.expiresAt ? u.expiresAt : ymd(Date.now() + 30 * DAY);
@@ -435,7 +438,7 @@
     if (!validate()) { const f = form().querySelector('.field.bad input'); if (f) f.focus(); return; }
     const x = form().elements; const perm = subtype() === 'perm';
     const body = {
-      email: x.email.value.trim(), storeName: x.storeName.value.trim().replace(/\s+/g, ' '), note: x.note.value,
+      telegramChatId: x.telegramChatId.value.trim(), email: x.email.value.trim(), storeName: x.storeName.value.trim().replace(/\s+/g, ' '), note: x.note.value,
       games: [...$('gameBox').querySelectorAll('input:checked')].map((c) => c.value), permanent: perm, disabled: x.disabled.checked,
     };
     if (!perm) body.expiresAt = x.expiresAt.value;
@@ -494,7 +497,7 @@
     $('histTitle').textContent = t('history');
     const h = $('histList'); h.textContent = '';
     S.events.forEach((e) => {
-      const li = el('li'); const l = el('span', '', `${t({ ban: 'evBan', unban: 'evUnban', keep: 'evKeep' }[e.type] || 'evBan')} · ${e.email} · ${e.storeName}`);
+      const li = el('li'); const l = el('span', '', `${t({ ban: 'evBan', unban: 'evUnban', keep: 'evKeep', session_end: 'evSess' }[e.type] || 'evBan')} · ${e.email} · ${e.storeName}${e.type === 'session_end' ? ' · ' + e.reason : ''}`);
       li.append(l, el('span', 'mut', cairoTime(e.at))); h.append(li);
     });
     if (!seenPosted && S.unseen) {

@@ -80,3 +80,22 @@ The valid slugs are the catalog's (see above). The old fixed list (`lol, tft, ..
 
 ## Admin (dashboard only, not for the extension)
 `/admin` (HTML), `/admin/api/*` with httpOnly cookie + header `X-Requested-With: dashboard`.
+
+## Telegram (v0.6.0)
+
+One bot for the whole service. Its token is `TELEGRAM_BOT_TOKEN` in the server env (never in the extension). Each account has its own `telegramChatId`, set by the admin in the dashboard (account form). `profile.telegram` (bool) is true when the server has the token AND this account has a chat id.
+
+Linking: set `TELEGRAM_WEBHOOK_SECRET`, then once call Telegram `setWebhook?url=https://<host>/api/telegram/webhook/<secret>`. Anyone who presses Start on the bot gets "Your chat id is N"; the admin pastes it on the account. (The user must press Start before the bot can write to them.)
+
+### POST /api/auth/notify/offer
+`Authorization: Bearer <accessToken>`. The extension calls it only after an offer was really sent. Body (all optional strings, server escapes and caps them):
+`{ game, request, price, delivery, buyer, details: { "Label": "value", ... } | [["Label","value"],...], message, link }`
+- 200 `{ ok:true, sent:true }`
+- 200 `{ ok:true, sent:false, reason:"NO_CHAT_ID" | "TELEGRAM_OFF" }` (nothing to do; do not retry)
+- 502 `TELEGRAM_FAILED` (Telegram refused; the session is untouched; the bot should not stop because of it)
+- 401/403 as for `/session` (a disabled or expired account cannot notify)
+
+Admin: `PATCH /admin/api/users/:id { telegramChatId }` ("" clears), `POST /admin/api/users/:id/telegram-test`.
+
+## Session end history
+Every server-side end of a session adds a history event `type:"session_end"` with `reason`: `LOGOUT_BY_EXTENSION`, `ADMIN_FORCE_LOGOUT`, `ADMIN_EDIT`, `PASSWORD_RESET`, `ACCOUNT_DISABLED`, `SUBSCRIPTION_EXPIRED`, `ACCOUNT_BANNED`, `UPDATE_REQUIRED`. Shown in the dashboard history.

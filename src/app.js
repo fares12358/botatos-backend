@@ -1,4 +1,5 @@
 'use strict';
+const { createTelegram, formatOffer, CHAT_ID } = require('./telegram');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -25,7 +26,8 @@ class HttpError extends Error {
 }
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-function createApp({ store, mailer, config }) {
+function createApp({ store, mailer, config, telegram }) {
+  telegram = telegram || createTelegram(config);
   const catalogFile = config.gamesCatalogPath || seedFile(path.join(__dirname, '..'));
   const getCatalog = async () => buildCatalog(await store.listGames(), catalogFile, config.extraGames);
   const app = express();
@@ -100,6 +102,19 @@ function createApp({ store, mailer, config }) {
   };
   const isExpired = (u) => !u.permanent && (!u.expiresAt || new Date(u.expiresAt).getTime() < Date.now());
 
+  // History of why a session ended (shown in the dashboard history), so "logged out by itself" can be explained.
+  const ended = async (u, reason) => {
+    if (!u || !u.activeSession) return;
+    try { await store.addEvent({ at: new Date(), type: 'session_end', userId: u.id, email: u.email, storeName: u.storeName, reason, device: u.activeSession.deviceName || '' }); } catch (e) { /* history only */ }
+  };
+
+  function normChat(v) {
+    const c = String(v == null ? '' : v).trim();
+    if (!c) return '';
+    if (!CHAT_ID.test(c)) throw new HttpError(400, 'INVALID_INPUT', 'Telegram chat id must be a number (it may start with -)');
+    return c;
+  }
+
   function problem(u) {
     if (u.disabled) return new HttpError(403, 'ACCOUNT_DISABLED', 'This account is disabled.');
     if (isExpired(u)) return new HttpError(403, 'SUBSCRIPTION_EXPIRED', 'Subscription has expired.');
@@ -117,6 +132,7 @@ function createApp({ store, mailer, config }) {
     gamesDetail: det.map((g) => ({ id: g.id, slug: g.slug, name: g.name, alias: g.alias || null })),
     permanent: !!u.permanent,
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString(),
+    telegram: !!(telegram.enabled && u.telegramChatId),
     serverTime: new Date().toISOString(),
     };
   };
@@ -131,6 +147,7 @@ function createApp({ store, mailer, config }) {
     expired: isExpired(u),
     disabled: !!u.disabled,
     note: u.note || '',
+    telegramChatId: u.telegramChatId || '',
     banned: !!(u.banned && u.banned.active),
     createdAt: u.createdAt,
     lastLoginAt: u.lastLoginAt || null,
@@ -273,7 +290,7 @@ function createApp({ store, mailer, config }) {
   // Heartbeat + entitlement check. Call on start and every few minutes; the bot must stop on any non-200.
   ext.post('/session', limit('session-ip', 240, 15 * MIN, byIp), wrap(async (req, res) => {
     const { user, sid } = await extAuth(req);
-    const pr = problem(user); if (pr) { await store.clearSession(user.id, sid); throw pr; }
+    const pr = problem(user); if (pr) { await ended(user, pr.code); await store.clearSession(user.id, sid); throw pr; }
     const b = req.body || {};
     if (b.storeName != null && !sameStore(b.storeName, user.storeName)) {
       throw new HttpError(403, 'STORE_MISMATCH', 'This account is not allowed for this Eldorado store.');
@@ -282,7 +299,7 @@ function createApp({ store, mailer, config }) {
       await banGate(user);
       await integrityGate(user, b.integrity, 'session', req, user.activeSession && user.activeSession.deviceName);
       await updateGate(b.integrity);
-    } catch (e) { if (e instanceof HttpError && (e.code === 'ACCOUNT_BANNED' || e.code === 'UPDATE_REQUIRED')) await store.clearSession(user.id, sid); throw e; }
+    } catch (e) { if (e instanceof HttpError && (e.code === 'ACCOUNT_BANNED' || e.code === 'UPDATE_REQUIRED')) { await ended(user, e.code); await store.clearSession(user.id, sid); } throw e; }
     await store.updateSessionIfSid(user.id, sid, { lastSeen: new Date(), ip: req.ip || '' });
     res.json({ ok: true, profile: await profileFor(user) });
   }));
@@ -297,7 +314,7 @@ function createApp({ store, mailer, config }) {
       throw new HttpError(401, 'SESSION_REPLACED', 'Session is no longer active.');
     }
     if (new Date(s.refreshExpiresAt).getTime() < Date.now()) throw new HttpError(401, 'SESSION_EXPIRED', 'Please log in again.');
-    const pr = problem(u); if (pr) { await store.clearSession(u.id, sid); throw pr; }
+    const pr = problem(u); if (pr) { await ended(u, pr.code); await store.clearSession(u.id, sid); throw pr; }
     const rt = newRefresh(sid);
     const ok = await store.updateSessionIfSid(u.id, sid, { refreshHash: rt.hash, refreshExpiresAt: refreshExpiry(), lastSeen: new Date() });
     if (!ok) throw new HttpError(401, 'SESSION_REPLACED', 'Session is no longer active.');
@@ -307,7 +324,7 @@ function createApp({ store, mailer, config }) {
   ext.post('/logout', wrap(async (req, res) => {
     try {
       const { user, sid } = await extAuth(req, { allowExpired: true });
-      await store.clearSession(user.id, sid);
+      await ended(user, 'LOGOUT_BY_EXTENSION'); await store.clearSession(user.id, sid);
     } catch (e) {
       if (!(e instanceof HttpError) || e.status !== 401) throw e; // already logged out = fine
     }
@@ -341,8 +358,33 @@ function createApp({ store, mailer, config }) {
       throw bad;
     }
     const passwordHash = await bcrypt.hash(newPassword, 12);
-    await store.updateUser(u.id, { passwordHash, passwordChangedAt: new Date() }, { reset: '', activeSession: '' });
+    await ended(u, 'PASSWORD_RESET'); await store.updateUser(u.id, { passwordHash, passwordChangedAt: new Date() }, { reset: '', activeSession: '' });
     res.json({ ok: true, message: 'Password updated. Log in with the new password.' });
+  }));
+
+  // Offer notice: the extension sends the details of an offer it really sent; the server forwards it to THIS account's chat
+  // through the one shared bot. A Telegram problem never touches the session.
+  ext.post('/notify/offer', limit('notify-ip', 120, 15 * MIN, byIp), wrap(async (req, res) => {
+    const { user } = await extAuth(req);
+    const pr = problem(user); if (pr) throw pr;
+    if (!telegram.enabled) return res.json({ ok: true, sent: false, reason: 'TELEGRAM_OFF' });
+    if (!user.telegramChatId) return res.json({ ok: true, sent: false, reason: 'NO_CHAT_ID' });
+    const r = await telegram.send(user.telegramChatId, formatOffer(req.body));
+    if (!r.ok) { console.error('telegram send failed:', r.status, r.description || ''); return res.status(502).json({ ok: false, code: 'TELEGRAM_FAILED', message: 'Telegram did not accept the message. Check the chat id and that the user pressed Start on the bot.' }); }
+    res.json({ ok: true, sent: true });
+  }));
+
+  // Telegram webhook (set it once: setWebhook url=https://<host>/api/telegram/webhook/<TELEGRAM_WEBHOOK_SECRET>).
+  // Whoever writes to the bot gets their chat id back, so the admin can paste it on the account.
+  app.post('/api/telegram/webhook/:secret', wrap(async (req, res) => {
+    const sec = config.telegramWebhookSecret;
+    const a = Buffer.from(String(req.params.secret)), b = Buffer.from(sec);
+    if (!telegram.enabled || !sec || a.length !== b.length || !require('crypto').timingSafeEqual(a, b)) return res.status(404).json({ ok: false, code: 'NOT_FOUND', message: 'Not found' });
+    const m = req.body && req.body.message;
+    if (m && m.chat && m.chat.id != null && m.chat.type === 'private') {
+      await telegram.send(m.chat.id, 'Your chat id is <code>' + String(m.chat.id).replace(/[^0-9-]/g, '') + '</code>\nGive it to the admin so offers are sent here.');
+    }
+    res.json({ ok: true });
   }));
 
   app.use('/api/auth', ext);
@@ -404,7 +446,7 @@ function createApp({ store, mailer, config }) {
 
   adm.use(adminAuth);
   adm.get('/me', (req, res) => res.json({ ok: true, email: config.adminEmail }));
-  adm.get('/meta', wrap(async (req, res) => res.json({ ok: true, games: (await getCatalog()).list, version: require('../package.json').version })));
+  adm.get('/meta', wrap(async (req, res) => res.json({ ok: true, games: (await getCatalog()).list, version: require('../package.json').version, telegram: telegram.enabled })));
   adm.get('/users', wrap(async (req, res) => { const cat = await getCatalog(); res.json({ ok: true, users: (await store.listUsers()).map((u) => adminView(u, cat)) }); }));
 
   function applyExpiry(b, target) {
@@ -425,6 +467,7 @@ function createApp({ store, mailer, config }) {
       permanent: false, expiresAt: null,
       disabled: false,
       note: typeof b.note === 'string' ? b.note.slice(0, 300) : '',
+      ...(normChat(b.telegramChatId) ? { telegramChatId: normChat(b.telegramChatId) } : {}),
       createdAt: new Date(),
     };
     if (b.permanent === undefined && b.expiresAt == null) throw new HttpError(400, 'INVALID_INPUT', 'Set permanent or expiresAt');
@@ -443,10 +486,11 @@ function createApp({ store, mailer, config }) {
     if (b.storeName !== undefined) { set.storeName = normStore(b.storeName); kick = true; }
     if (b.games !== undefined) set.games = await normGames(b.games, u.games || []);
     if (b.note !== undefined) set.note = String(b.note).slice(0, 300);
+    if (b.telegramChatId !== undefined) { const c = normChat(b.telegramChatId); if (c) set.telegramChatId = c; else unset.telegramChatId = ''; }
     if (b.disabled !== undefined) { set.disabled = !!b.disabled; if (b.disabled) kick = true; }
     if (b.password) { set.passwordHash = await bcrypt.hash(checkPassword(b.password), 12); set.passwordChangedAt = new Date(); unset.reset = ''; kick = true; }
     applyExpiry(b, set);
-    if (kick) unset.activeSession = '';
+    if (kick) { await ended(u, 'ADMIN_EDIT'); unset.activeSession = ''; }
     try { const nu = await store.updateUser(u.id, set, unset); res.json({ ok: true, user: adminView(nu, await getCatalog()) }); }
     catch (e) { if (e.code === 'DUP' || e.code === 11000) throw new HttpError(409, 'EMAIL_EXISTS', 'An account with this email already exists.'); throw e; }
   }));
@@ -454,7 +498,17 @@ function createApp({ store, mailer, config }) {
   adm.post('/users/:id/logout', wrap(async (req, res) => {
     const u = await store.getUserById(req.params.id);
     if (!u) throw new HttpError(404, 'NOT_FOUND', 'No such account');
-    await store.clearSession(u.id);
+    await ended(u, 'ADMIN_FORCE_LOGOUT'); await store.clearSession(u.id);
+    res.json({ ok: true });
+  }));
+
+  adm.post('/users/:id/telegram-test', wrap(async (req, res) => {
+    const u = await store.getUserById(req.params.id);
+    if (!u) throw new HttpError(404, 'NOT_FOUND', 'No such account');
+    if (!telegram.enabled) throw new HttpError(400, 'TELEGRAM_OFF', 'TELEGRAM_BOT_TOKEN is not set on the server.');
+    if (!u.telegramChatId) throw new HttpError(400, 'NO_CHAT_ID', 'This account has no Telegram chat id.');
+    const r = await telegram.send(u.telegramChatId, 'Test message from Autorado_Boost. Offers for <b>' + String(u.storeName).replace(/[<>&]/g, '') + '</b> will arrive here.');
+    if (!r.ok) throw new HttpError(502, 'TELEGRAM_FAILED', 'Telegram refused: ' + (r.description || 'error') + '. The user must press Start on the bot first.');
     res.json({ ok: true });
   }));
 
