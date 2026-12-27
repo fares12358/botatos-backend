@@ -133,6 +133,7 @@ function createApp({ store, mailer, config, telegram }) {
     permanent: !!u.permanent,
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString(),
     telegram: !!(telegram.enabled && u.telegramChatId),
+    telegramChatId: u.telegramChatId || null,
     serverTime: new Date().toISOString(),
     };
   };
@@ -385,6 +386,27 @@ function createApp({ store, mailer, config, telegram }) {
     if (!user.telegramChatId) return res.json({ ok: true, sent: false, reason: 'NO_CHAT_ID' });
     const r = await telegram.send(user.telegramChatId, formatOffer(req.body));
     if (!r.ok) { console.error('telegram send failed:', r.status, r.description || ''); return res.status(502).json({ ok: false, code: 'TELEGRAM_FAILED', message: 'Telegram did not accept the message. Check the chat id and that the user pressed Start on the bot.' }); }
+    res.json({ ok: true, sent: true });
+  }));
+
+  // The user sets or clears their own chat id (the admin can too).
+  ext.post('/telegram', limit('tg-ip', 60, 15 * MIN, byIp), wrap(async (req, res) => {
+    const { user } = await extAuth(req);
+    const pr = problem(user); if (pr) throw pr;
+    const v = req.body && req.body.chatId;
+    const c = v == null ? '' : String(v).trim();
+    if (c && !CHAT_ID.test(c)) throw new HttpError(400, 'INVALID_CHAT_ID', 'The chat id is a number (it may start with -).');
+    const nu = c ? await store.updateUser(user.id, { telegramChatId: c }) : await store.updateUser(user.id, {}, { telegramChatId: '' });
+    res.json({ ok: true, profile: await profileFor(nu || { ...user, telegramChatId: c || undefined }) });
+  }));
+
+  ext.post('/telegram/test', limit('tg-test-ip', 20, 15 * MIN, byIp), wrap(async (req, res) => {
+    const { user } = await extAuth(req);
+    const pr = problem(user); if (pr) throw pr;
+    if (!telegram.enabled) return res.json({ ok: true, sent: false, reason: 'TELEGRAM_OFF' });
+    if (!user.telegramChatId) return res.json({ ok: true, sent: false, reason: 'NO_CHAT_ID' });
+    const r = await telegram.send(user.telegramChatId, 'Test message from Autorado_Boost. Offers will arrive here.');
+    if (!r.ok) { console.error('telegram test failed:', r.status, r.description || ''); return res.status(502).json({ ok: false, code: 'TELEGRAM_FAILED', message: 'Telegram did not accept the message. Press Start on the bot first and check the chat id.' }); }
     res.json({ ok: true, sent: true });
   }));
 
