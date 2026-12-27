@@ -105,3 +105,10 @@ Top level, next to `profile`: `release: { latest, behind, forced, allowedOlder, 
 - `latest`: newest registered version. `behind`: how many registered releases are newer than the version the extension sent (0 = latest; 0 too if the version is unknown). `forced`: the Force update switch. `allowedOlder` and `minVersion`: numbers/strings only when `forced` is true, otherwise `null`.
 - Releases left before cut-off = `allowedOlder - behind` (when forced).
 - The version comes from `integrity.version` in the body; `/refresh` has no integrity, so the server uses the version remembered from login/session.
+
+## Telegram: the user's own chat id
+`Authorization: Bearer <accessToken>`.
+- `profile.telegramChatId` (string or null) next to `profile.telegram`.
+- `POST /api/auth/telegram { chatId: "123456789" | "" }` saves or clears the caller's chat id (digits, optional leading `-`, 5-20 chars; else 400 `INVALID_CHAT_ID`). 200 `{ ok:true, profile }`.
+- `POST /api/auth/telegram/test` sends a test message to it: 200 `{ ok:true, sent:true }` | `{ ok:true, sent:false, reason:"NO_CHAT_ID"|"TELEGRAM_OFF" }`, 502 `TELEGRAM_FAILED`.
+The admin can still edit it in the dashboard.

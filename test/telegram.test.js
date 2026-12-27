@@ -95,3 +95,20 @@ test('session end reason is recorded', async () => {
   const ev = (await adm.get('/admin/api/events').expect(200)).body.events.filter((e) => e.type === 'session_end').map((e) => e.reason);
   assert.deepEqual(ev.sort(), ['ADMIN_FORCE_LOGOUT', 'LOGOUT_BY_EXTENSION']);
 });
+
+test('user sets, tests and clears own chat id', async () => {
+  const ctx = withTg();
+  await makeUser(ctx);
+  const l = await login(ctx); const A = 'Bearer ' + l.body.accessToken;
+  assert.equal(l.body.profile.telegramChatId, null);
+  await ctx.agent.post('/api/auth/telegram').set('Authorization', A).send({ chatId: 'x1' }).expect(400);
+  let r = await ctx.agent.post('/api/auth/telegram').set('Authorization', A).send({ chatId: ' 777888 ' }).expect(200);
+  assert.equal(r.body.profile.telegramChatId, '777888'); assert.equal(r.body.profile.telegram, true);
+  r = await ctx.agent.post('/api/auth/telegram/test').set('Authorization', A).expect(200);
+  assert.equal(r.body.sent, true); assert.equal(ctx.calls.at(-1).body.chat_id, '777888');
+  r = await ctx.agent.post('/api/auth/telegram').set('Authorization', A).send({ chatId: '' }).expect(200);
+  assert.equal(r.body.profile.telegramChatId, null);
+  r = await ctx.agent.post('/api/auth/telegram/test').set('Authorization', A).expect(200);
+  assert.equal(r.body.reason, 'NO_CHAT_ID');
+  await ctx.agent.post('/api/auth/telegram').send({ chatId: '1' }).expect(401);
+});
