@@ -112,3 +112,12 @@ Top level, next to `profile`: `release: { latest, behind, forced, allowedOlder, 
 - `POST /api/auth/telegram { chatId: "123456789" | "" }` saves or clears the caller's chat id (digits, optional leading `-`, 5-20 chars; else 400 `INVALID_CHAT_ID`). 200 `{ ok:true, profile }`.
 - `POST /api/auth/telegram/test` sends a test message to it: 200 `{ ok:true, sent:true }` | `{ ok:true, sent:false, reason:"NO_CHAT_ID"|"TELEGRAM_OFF" }`, 502 `TELEGRAM_FAILED`.
 The admin can still edit it in the dashboard.
+
+## Discord (v0.7.0)
+Same idea as Telegram, but there is no shared bot: each account sets its own channel webhook URL (Discord: channel settings > Integrations > Webhooks > New webhook > Copy URL). The URL is a secret: the server never sends it back whole.
+`Authorization: Bearer <accessToken>`
+- `profile.discord` (bool) and `profile.discordWebhook` (masked string like `https://discord.com/api/webhooks/<id>/…abcd`, or null) in login/session/refresh answers.
+- `POST /api/auth/discord { webhookUrl: "https://discord.com/api/webhooks/<id>/<token>" | "" }` saves or clears. Only discord.com / discordapp.com (also ptb./canary.) webhook URLs are accepted, else 400 `INVALID_WEBHOOK`. 200 `{ ok:true, profile }`.
+- `POST /api/auth/discord/test` -> 200 `{ ok:true, sent:true }` | `{ ok:true, sent:false, reason:"NO_WEBHOOK" }`, 502 `DISCORD_FAILED`.
+- `POST /api/auth/notify/offer` now sends to every channel the account has (Telegram chat, Discord webhook). 200 `{ ok:true, sent:true, channels:{ telegram: true|false|null, discord: true|false|null } }` (null = not set up; false = that channel failed). 200 `{ sent:false, reason }` when nothing is set up. 502 only when every configured channel failed (`TELEGRAM_FAILED` or `DISCORD_FAILED`, with `channels`). Never affects the session; do not stop the bot.
+- Mentions in the message never ping anyone (`allowed_mentions.parse = []`).

@@ -1,5 +1,6 @@
 'use strict';
 const { createTelegram, formatOffer, CHAT_ID } = require('./telegram');
+const { createDiscord, parseWebhook, maskWebhook, offerPayload, testPayload } = require('./discord');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -26,8 +27,9 @@ class HttpError extends Error {
 }
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-function createApp({ store, mailer, config, telegram }) {
+function createApp({ store, mailer, config, telegram, discord }) {
   telegram = telegram || createTelegram(config);
+  discord = discord || createDiscord();
   const catalogFile = config.gamesCatalogPath || seedFile(path.join(__dirname, '..'));
   const getCatalog = async () => buildCatalog(await store.listGames(), catalogFile, config.extraGames);
   const app = express();
@@ -134,6 +136,8 @@ function createApp({ store, mailer, config, telegram }) {
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString(),
     telegram: !!(telegram.enabled && u.telegramChatId),
     telegramChatId: u.telegramChatId || null,
+    discord: !!u.discordWebhook,
+    discordWebhook: maskWebhook(u.discordWebhook),
     serverTime: new Date().toISOString(),
     };
   };
@@ -149,6 +153,7 @@ function createApp({ store, mailer, config, telegram }) {
     disabled: !!u.disabled,
     note: u.note || '',
     telegramChatId: u.telegramChatId || '',
+    discord: !!u.discordWebhook,
     banned: !!(u.banned && u.banned.active),
     createdAt: u.createdAt,
     lastLoginAt: u.lastLoginAt || null,
@@ -382,10 +387,40 @@ function createApp({ store, mailer, config, telegram }) {
   ext.post('/notify/offer', limit('notify-ip', 120, 15 * MIN, byIp), wrap(async (req, res) => {
     const { user } = await extAuth(req);
     const pr = problem(user); if (pr) throw pr;
-    if (!telegram.enabled) return res.json({ ok: true, sent: false, reason: 'TELEGRAM_OFF' });
-    if (!user.telegramChatId) return res.json({ ok: true, sent: false, reason: 'NO_CHAT_ID' });
-    const r = await telegram.send(user.telegramChatId, formatOffer(req.body));
-    if (!r.ok) { console.error('telegram send failed:', r.status, r.description || ''); return res.status(502).json({ ok: false, code: 'TELEGRAM_FAILED', message: 'Telegram did not accept the message. Check the chat id and that the user pressed Start on the bot.' }); }
+    const tgOn = telegram.enabled && !!user.telegramChatId, dcOn = !!user.discordWebhook;
+    if (!tgOn && !dcOn) return res.json({ ok: true, sent: false, reason: dcOn || telegram.enabled ? 'NO_CHAT_ID' : 'TELEGRAM_OFF' });
+    const [tg, dc] = await Promise.all([
+      tgOn ? telegram.send(user.telegramChatId, formatOffer(req.body)) : null,
+      dcOn ? discord.send(user.discordWebhook, offerPayload(req.body)) : null,
+    ]);
+    if (tg && !tg.ok) console.error('telegram send failed:', tg.status, tg.description || '');
+    if (dc && !dc.ok) console.error('discord send failed:', dc.status, dc.description || '');
+    const channels = { telegram: tg ? tg.ok : null, discord: dc ? dc.ok : null };
+    if (!channels.telegram && !channels.discord) {
+      const code = tg && !tg.ok ? 'TELEGRAM_FAILED' : 'DISCORD_FAILED';
+      return res.status(502).json({ ok: false, code, channels, message: code === 'TELEGRAM_FAILED' ? 'Telegram did not accept the message. Check the chat id and that the user pressed Start on the bot.' : 'Discord did not accept the message. Check that the webhook still exists.' });
+    }
+    res.json({ ok: true, sent: true, channels });
+  }));
+
+  // The user sets or clears their own Discord webhook URL (create it in Discord: channel settings > Integrations > Webhooks).
+  ext.post('/discord', limit('dc-ip', 60, 15 * MIN, byIp), wrap(async (req, res) => {
+    const { user } = await extAuth(req);
+    const pr = problem(user); if (pr) throw pr;
+    const v = req.body && req.body.webhookUrl;
+    const c = v == null ? '' : String(v).trim();
+    const w = c ? parseWebhook(c) : null;
+    if (c && !w) throw new HttpError(400, 'INVALID_WEBHOOK', 'This is not a Discord webhook URL (https://discord.com/api/webhooks/...).');
+    const nu = w ? await store.updateUser(user.id, { discordWebhook: w.url }) : await store.updateUser(user.id, {}, { discordWebhook: '' });
+    res.json({ ok: true, profile: await profileFor(nu || user) });
+  }));
+
+  ext.post('/discord/test', limit('dc-test-ip', 20, 15 * MIN, byIp), wrap(async (req, res) => {
+    const { user } = await extAuth(req);
+    const pr = problem(user); if (pr) throw pr;
+    if (!user.discordWebhook) return res.json({ ok: true, sent: false, reason: 'NO_WEBHOOK' });
+    const r = await discord.send(user.discordWebhook, testPayload(user.storeName));
+    if (!r.ok) { console.error('discord test failed:', r.status, r.description || ''); return res.status(502).json({ ok: false, code: 'DISCORD_FAILED', message: 'Discord did not accept the message. Check that the webhook still exists.' }); }
     res.json({ ok: true, sent: true });
   }));
 
