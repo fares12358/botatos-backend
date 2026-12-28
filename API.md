@@ -137,3 +137,8 @@ The admin cookie is a sliding session: 12 h, renewed automatically on use when l
 ## Auto pricing switch (0.9.0)
 
 Per account and per kind of listing: `autoPricing: { items, accounts, currency, topups, giftcards }` (booleans, all false by default). Admin API: send it on `POST /admin/api/users` or `PATCH /admin/api/users/:id` (partial objects keep the other values; unknown keys or non-booleans give 400; no forced logout). Users see it as `profile.autoPricing` on login, refresh and session checks. The extension treats a missing field as not allowed.
+
+
+## Admin edits and the extension session (0.9.1)
+
+Saving the dashboard form sends the whole form. Email or store name only count when they really change. A real change drops the seat but keeps the resume key, so the extension signs in again by itself (the store is checked again by /resume). Disabling the account, a new password, a ban and a force logout still end silent sign-in.

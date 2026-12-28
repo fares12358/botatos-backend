@@ -66,3 +66,21 @@ test('admin session slides: renewed on use after more than 6h, capped at 7 days'
   const fresh = await a.get('/admin/api/me').expect(200);
   assert.ok(!(fresh.headers['set-cookie'] || []).some((c) => c.startsWith('adm=')));
 });
+
+test('admin form save keeps the silent sign-in unless something that must log out changed', async () => {
+  const { setup, makeUser, H } = require('./helpers');
+  const c = setup(); const { adm, id } = await makeUser(c);
+  const dev = { deviceId: 'device-abcdef-1', deviceName: 'T', storeName: 'MyStore' };
+  const lg = await c.agent.post('/api/auth/login').send({ email: 'u@test.io', password: 'UserPass123', ...dev }).expect(200);
+  // the dashboard sends the whole form: same email and store, new permission
+  await adm.patch(`/admin/api/users/${id}`).set(H).send({ email: 'u@test.io', storeName: 'MyStore', games: ['lol'], autoPricing: { items: true } }).expect(200);
+  await c.agent.post('/api/auth/session').set('Authorization', 'Bearer ' + lg.body.accessToken).send({ storeName: 'MyStore' }).expect(200);
+  // a real store change drops the seat but resume still works for the new store only
+  await adm.patch(`/admin/api/users/${id}`).set(H).send({ storeName: 'Other' }).expect(200);
+  await c.agent.post('/api/auth/resume').send({ ...dev, resumeKey: lg.body.resumeKey, storeName: 'MyStore' }).expect(403);
+  await c.agent.post('/api/auth/resume').send({ ...dev, resumeKey: lg.body.resumeKey, storeName: 'Other' }).expect(200);
+  // disabling, a new password: no silent sign-in
+  const lg2 = await c.agent.post('/api/auth/login').send({ email: 'u@test.io', password: 'UserPass123', ...dev, storeName: 'Other' }).expect(200);
+  await adm.patch(`/admin/api/users/${id}`).set(H).send({ password: 'NewPass12345' }).expect(200);
+  await c.agent.post('/api/auth/resume').send({ ...dev, resumeKey: lg2.body.resumeKey, storeName: 'Other' }).expect(401);
+});

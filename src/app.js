@@ -599,9 +599,11 @@ function createApp({ store, mailer, config, telegram, discord }) {
     const u = await store.getUserById(req.params.id);
     if (!u) throw new HttpError(404, 'NOT_FOUND', 'No such account');
     const set = {}; const unset = {};
-    let kick = false;
-    if (b.email !== undefined) { set.email = normEmail(b.email); kick = true; }
-    if (b.storeName !== undefined) { set.storeName = normStore(b.storeName); kick = true; }
+    let kick = false;   // full logout: no silent sign-in afterwards (disable, password)
+    let drop = false;   // the seat is dropped but the resume key stays: the extension signs in again by itself (store is re-checked by /resume)
+    // The dashboard sends the whole form, so email and store are present even when unchanged. Only a real change counts.
+    if (b.email !== undefined) { const e = normEmail(b.email); if (e !== u.email) { set.email = e; drop = true; } }
+    if (b.storeName !== undefined) { const sn = normStore(b.storeName); if (sn !== u.storeName) { set.storeName = sn; drop = true; } }
     if (b.games !== undefined) set.games = await normGames(b.games, u.games || []);
     if (b.autoPricing !== undefined) set.autoPricing = normAutoPricing(b.autoPricing, u.autoPricing); // no logout: the extension picks it up on its next check
     if (b.note !== undefined) set.note = String(b.note).slice(0, 300);
@@ -610,6 +612,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     if (b.password) { set.passwordHash = await bcrypt.hash(checkPassword(b.password), 12); set.passwordChangedAt = new Date(); unset.reset = ''; kick = true; }
     applyExpiry(b, set);
     if (kick) { await ended(u, 'ADMIN_EDIT'); unset.activeSession = ''; unset.resume = ''; }
+    else if (drop) { await ended(u, 'ADMIN_EDIT'); unset.activeSession = ''; }
     try { const nu = await store.updateUser(u.id, set, unset); res.json({ ok: true, user: adminView(nu, await getCatalog()) }); }
     catch (e) { if (e.code === 'DUP' || e.code === 11000) throw new HttpError(409, 'EMAIL_EXISTS', 'An account with this email already exists.'); throw e; }
   }));
