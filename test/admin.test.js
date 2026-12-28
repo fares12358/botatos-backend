@@ -74,3 +74,18 @@ test('meta returns games and the dashboard version', async () => {
   assert.ok(r.body.games.some((g) => g.slug === 'lol'));
   assert.match(r.body.version, /^\d+\.\d+\.\d+$/);
 });
+
+test('auto pricing: off by default, admin sets it per listing type, the profile carries it', async () => {
+  const c = setup(); const { adm, id } = await makeUser(c);
+  const r = await login(c).expect(200);
+  const off = { items: false, accounts: false, currency: false, topups: false, giftcards: false };
+  assert.deepEqual(r.body.profile.autoPricing, off);
+  const p = await adm.patch(`/admin/api/users/${id}`).set(H).send({ autoPricing: { items: true } }).expect(200);
+  assert.deepEqual(p.body.user.autoPricing, { ...off, items: true });
+  await adm.patch(`/admin/api/users/${id}`).set(H).send({ autoPricing: { topups: true } }).expect(200); // other types keep their value
+  const s = await c.agent.post('/api/auth/session').set('Authorization', 'Bearer ' + r.body.accessToken).expect(200); // no forced logout
+  assert.deepEqual(s.body.profile.autoPricing, { ...off, items: true, topups: true });
+  await adm.patch(`/admin/api/users/${id}`).set(H).send({ autoPricing: { boosting: true } }).expect(400);
+  await adm.patch(`/admin/api/users/${id}`).set(H).send({ autoPricing: { items: 'yes' } }).expect(400);
+  await adm.patch(`/admin/api/users/${id}`).set(H).send({ autoPricing: [] }).expect(400);
+});

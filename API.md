@@ -132,3 +132,8 @@ Login and resume answers carry `resumeKey` (string, a secret bound to the accoun
 
 ## Admin dashboard session (v0.8.0)
 The admin cookie is a sliding session: 12 h, renewed automatically on use when less than 6 h are left, with a hard cap of 7 days after the real login. The open dashboard polls every 30 s, so it stays signed in while it is open.
+
+
+## Auto pricing switch (0.9.0)
+
+Per account and per kind of listing: `autoPricing: { items, accounts, currency, topups, giftcards }` (booleans, all false by default). Admin API: send it on `POST /admin/api/users` or `PATCH /admin/api/users/:id` (partial objects keep the other values; unknown keys or non-booleans give 400; no forced logout). Users see it as `profile.autoPricing` on login, refresh and session checks. The extension treats a missing field as not allowed.

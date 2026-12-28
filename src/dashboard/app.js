@@ -20,6 +20,7 @@
       delTitle: 'حذف الحساب نهائياً؟', delText: 'سيُحذف الحساب ولا يمكن التراجع.', kickTitle: 'تسجيل خروج الجهاز؟', kickText: 'سيتوقف البوت على الجهاز المتصل فوراً.',
       resetTitle: 'إعادة تعيين الباسورد؟', resetText: 'سيُولَّد باسورد جديد ويُسجَّل خروج الجهاز الحالي.', disTitle: 'تعطيل الحساب؟', disText: 'سيُسجَّل خروج الجهاز ولن يستطيع الدخول.',
       credsNew: 'بيانات الحساب', credsReset: 'الباسورد الجديد', credsNote: 'الباسورد يظهر مرة واحدة فقط. انسخه وأرسله للمستخدم الآن.', copyAll: 'نسخ البيانات',
+      apT: 'التسعير التلقائي', apHint: 'اسمح لهذا الحساب بالتسعير التلقائي لأنواع العروض التالية في الإضافة. غير مسموح افتراضيًا.', apItems: 'عناصر (Items)', apAccounts: 'حسابات', apCurrency: 'عملات', apTopups: 'شحن (Top ups)', apGiftcards: 'بطاقات هدايا',
       kEmail: 'الإيميل', kPass: 'الباسورد', kStore: 'المتجر', kGames: 'الألعاب', kSub: 'الاشتراك',
       sNew: 'الأحدث أولاً', sEmail: 'الإيميل (أ-ي)', sExpiry: 'الأقرب انتهاءً', sSeen: 'آخر نشاط', gAll: 'كل الألعاب',
       total: 'كل الحسابات', activeN: 'نشط', expiredN: 'منتهي', soonN: 'ينتهي خلال 7 أيام', onlineN: 'أجهزة متصلة',
@@ -61,6 +62,7 @@
       delTitle: 'Delete this account permanently?', delText: 'The account is removed and this cannot be undone.', kickTitle: 'Force logout this device?', kickText: 'The bot on the connected device stops immediately.',
       resetTitle: 'Reset the password?', resetText: 'A new password is generated and the current device is logged out.', disTitle: 'Disable this account?', disText: 'The device is logged out and cannot log in again.',
       credsNew: 'Account details', credsReset: 'New password', credsNote: 'The password is shown only once. Copy it and send it to the user now.', copyAll: 'Copy details',
+      apT: 'Auto pricing', apHint: 'Allow this account to use auto pricing in the extension for these kinds of listing. Not allowed by default.', apItems: 'Items', apAccounts: 'Accounts', apCurrency: 'Currency', apTopups: 'Top ups', apGiftcards: 'Gift cards',
       kEmail: 'Email', kPass: 'Password', kStore: 'Store', kGames: 'Games', kSub: 'Subscription',
       sNew: 'Newest first', sEmail: 'Email (A-Z)', sExpiry: 'Expiring soonest', sSeen: 'Recent activity', gAll: 'All games',
       total: 'Total accounts', activeN: 'Active', expiredN: 'Expired', soonN: 'Expiring in 7 days', onlineN: 'Online devices',
@@ -422,6 +424,7 @@
     const perm = u ? u.permanent : false;
     form().querySelector('input[value=perm]').checked = perm; form().querySelector('input[value=date]').checked = !perm;
     x.expiresAt.value = u && u.expiresAt ? u.expiresAt : ymd(Date.now() + 30 * DAY);
+    ['items', 'accounts', 'currency', 'topups', 'giftcards'].forEach((k) => { x['ap_' + k].checked = !!(u && u.autoPricing && u.autoPricing[k]); });
     const box = $('gameBox'); box.textContent = ''; $('gSearch').value = '';
     const add = (slug, name, legacy) => {
       const l = el('label', legacy ? 'legacy' : ''); const c = document.createElement('input'); c.type = 'checkbox'; c.value = slug; c.checked = !!(u && u.games.includes(slug));
@@ -448,7 +451,7 @@
     const x = form().elements; const perm = subtype() === 'perm';
     const body = {
       telegramChatId: x.telegramChatId.value.trim(), email: x.email.value.trim(), storeName: x.storeName.value.trim().replace(/\s+/g, ' '), note: x.note.value,
-      games: [...$('gameBox').querySelectorAll('input:checked')].map((c) => c.value), permanent: perm, disabled: x.disabled.checked,
+      games: [...$('gameBox').querySelectorAll('input:checked')].map((c) => c.value), autoPricing: Object.fromEntries(['items', 'accounts', 'currency', 'topups', 'giftcards'].map((k) => [k, x['ap_' + k].checked])), permanent: perm, disabled: x.disabled.checked,
     };
     if (!perm) body.expiresAt = x.expiresAt.value;
     if (x.password.value) body.password = x.password.value;

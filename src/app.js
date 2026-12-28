@@ -86,6 +86,19 @@ function createApp({ store, mailer, config, telegram, discord }) {
     if (s.length < 2 || s.length > 64) throw new HttpError(400, 'INVALID_INPUT', 'storeName must be 2-64 characters');
     return s;
   };
+  // Which kinds of Eldorado listing the account may auto-price (the extension's "Auto pricing" feature). Off until the admin allows it.
+  const AP_TYPES = ['items', 'accounts', 'currency', 'topups', 'giftcards'];
+  const apFull = (u) => Object.fromEntries(AP_TYPES.map((k) => [k, !!(u && u.autoPricing && u.autoPricing[k] === true)]));
+  const normAutoPricing = (v, existing) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) throw new HttpError(400, 'INVALID_INPUT', 'autoPricing must be an object like {items:true}');
+    const out = apFull({ autoPricing: existing });
+    for (const k of Object.keys(v)) {
+      if (!AP_TYPES.includes(k)) throw new HttpError(400, 'INVALID_INPUT', `unknown listing type: ${k}`);
+      if (typeof v[k] !== 'boolean') throw new HttpError(400, 'INVALID_INPUT', `autoPricing.${k} must be true or false`);
+      out[k] = v[k];
+    }
+    return out;
+  };
   const sameStore = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
   // Account games are catalog slugs. Values already on the account stay valid even if the catalog no longer has them.
   const normGames = async (v, existing = []) => {
@@ -131,6 +144,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     storeName: u.storeName,
     games: slugs,
     gameIds: det.map((g) => g.id),
+    autoPricing: apFull(u),
     gamesDetail: det.map((g) => ({ id: g.id, slug: g.slug, name: g.name, alias: g.alias || null })),
     permanent: !!u.permanent,
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString(),
@@ -146,6 +160,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     email: u.email,
     storeName: u.storeName,
     games: u.games || [],
+    autoPricing: apFull(u),
     unknownGames: cat ? (u.games || []).filter((g) => !cat.bySlug.has(g)) : [],
     permanent: !!u.permanent,
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString().slice(0, 10),
@@ -566,6 +581,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
       passwordHash: await bcrypt.hash(checkPassword(b.password), 12),
       storeName: normStore(b.storeName),
       games: await normGames(b.games || []),
+      autoPricing: normAutoPricing(b.autoPricing || {}),
       permanent: false, expiresAt: null,
       disabled: false,
       note: typeof b.note === 'string' ? b.note.slice(0, 300) : '',
@@ -587,6 +603,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     if (b.email !== undefined) { set.email = normEmail(b.email); kick = true; }
     if (b.storeName !== undefined) { set.storeName = normStore(b.storeName); kick = true; }
     if (b.games !== undefined) set.games = await normGames(b.games, u.games || []);
+    if (b.autoPricing !== undefined) set.autoPricing = normAutoPricing(b.autoPricing, u.autoPricing); // no logout: the extension picks it up on its next check
     if (b.note !== undefined) set.note = String(b.note).slice(0, 300);
     if (b.telegramChatId !== undefined) { const c = normChat(b.telegramChatId); if (c) set.telegramChatId = c; else unset.telegramChatId = ''; }
     if (b.disabled !== undefined) { set.disabled = !!b.disabled; if (b.disabled) kick = true; }
