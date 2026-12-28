@@ -178,7 +178,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
       where: info.where, ip: info.ip || '', deviceName: info.deviceName || '', storeName: u.storeName, storeNameLower: lowerStore(u.storeName),
       seen: false, reviewed: false,
     };
-    await store.updateUser(u.id, { banned }, { activeSession: '' });
+    await store.updateUser(u.id, { banned }, { activeSession: '', resume: '' });
     await store.addEvent({ at: now, type: 'ban', userId: u.id, email: u.email, storeName: u.storeName, reason: 'FILES_CHANGED', version: info.version, files: info.files, where: info.where });
     throw new HttpError(403, 'ACCOUNT_BANNED', BAN_MSG, { reason: 'FILES_CHANGED' });
   }
@@ -267,6 +267,29 @@ function createApp({ store, mailer, config, telegram, discord }) {
     return { user: u, sid: payload.sid };
   }
 
+  // Starts the session (seat) for u on this device and answers like a login. Also hands out a resume key bound to this device:
+  // with it the extension can sign in again by itself when the session was dropped (see /resume). Never used for a new device.
+  async function issueSession(u, b, req, deviceName, res) {
+    const sid = rand(16);
+    const rt = newRefresh(sid);
+    const now = new Date();
+    const session = {
+      sid, deviceId: b.deviceId, deviceName, ip: req.ip || '', createdAt: now, lastSeen: now, version: verOf(b),
+      refreshHash: rt.hash, refreshExpiresAt: refreshExpiry(),
+    };
+    const idleCutoff = config.idleTimeoutMin > 0 ? new Date(Date.now() - config.idleTimeoutMin * MIN) : null;
+    const claimed = await store.claimSession(u.id, session, idleCutoff);
+    if (!claimed) {
+      const cur = (await store.getUserById(u.id)) || u;
+      throw new HttpError(409, 'ALREADY_LOGGED_IN', 'This account is already logged in on another device. Log out there first.', {
+        device: cur.activeSession ? { name: cur.activeSession.deviceName, lastSeen: cur.activeSession.lastSeen } : null,
+      });
+    }
+    const rsec = rand(32);
+    await store.updateUser(u.id, { lastLoginAt: now, resume: { hash: sha(rsec), deviceId: b.deviceId, at: now } });
+    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, resumeKey: `${u.id}.${rsec}`, profile: await profileFor(u), release: await releaseInfo(verOf(b)) });
+  }
+
   const ext = express.Router();
 
   ext.post('/login', limit('login-ip', 30, 15 * MIN, byIp), limit('login-email', 10, 15 * MIN, byEmail), wrap(async (req, res) => {
@@ -288,23 +311,27 @@ function createApp({ store, mailer, config, telegram, discord }) {
     await integrityGate(u, b.integrity, 'login', req, deviceName);
     await updateGate(b.integrity);
 
-    const sid = rand(16);
-    const rt = newRefresh(sid);
-    const now = new Date();
-    const session = {
-      sid, deviceId: b.deviceId, deviceName, ip: req.ip || '', createdAt: now, lastSeen: now, version: verOf(b),
-      refreshHash: rt.hash, refreshExpiresAt: refreshExpiry(),
-    };
-    const idleCutoff = config.idleTimeoutMin > 0 ? new Date(Date.now() - config.idleTimeoutMin * MIN) : null;
-    const claimed = await store.claimSession(u.id, session, idleCutoff);
-    if (!claimed) {
-      const cur = (await store.getUserById(u.id)) || u;
-      throw new HttpError(409, 'ALREADY_LOGGED_IN', 'This account is already logged in on another device. Log out there first.', {
-        device: cur.activeSession ? { name: cur.activeSession.deviceName, lastSeen: cur.activeSession.lastSeen } : null,
-      });
-    }
-    await store.updateUser(u.id, { lastLoginAt: now });
-    res.json({ ok: true, accessToken: accessToken(u, sid), expiresIn: config.accessTokenMin * 60, refreshToken: rt.token, profile: await profileFor(u), release: await releaseInfo(verOf(b)) });
+    await issueSession(u, b, req, deviceName, res);
+  }));
+
+  // Silent sign-in again (no password) for the SAME device that logged in before, after its session was dropped by accident
+  // (token mismatch, refresh race, server restart of the seat...). It never works after: an explicit logout, an admin force logout
+  // or edit, a password change/reset, a ban, a disabled or expired account, an old version, or when another device holds the seat.
+  ext.post('/resume', limit('resume-ip', 30, 15 * MIN, byIp), wrap(async (req, res) => {
+    const b = req.body || {};
+    const k = typeof b.resumeKey === 'string' && b.resumeKey.length < 200 ? b.resumeKey : '';
+    const i = k.indexOf('.');
+    const bad = () => new HttpError(401, 'RESUME_INVALID', 'Please log in again.');
+    if (i < 1 || typeof b.deviceId !== 'string' || b.deviceId.length < 8 || b.deviceId.length > 100) throw bad();
+    const u = await store.getUserById(k.slice(0, i));
+    if (!u || !u.resume || u.resume.deviceId !== b.deviceId || !safeEq(sha(k.slice(i + 1)), u.resume.hash)) throw bad();
+    const pr = problem(u); if (pr) throw pr;
+    if (b.storeName != null && !sameStore(b.storeName, u.storeName)) throw new HttpError(403, 'STORE_MISMATCH', 'This account is not allowed for this Eldorado store.');
+    const deviceName = typeof b.deviceName === 'string' ? b.deviceName.slice(0, 80) : 'Chrome';
+    await banGate(u);
+    await integrityGate(u, b.integrity, 'login', req, deviceName);
+    await updateGate(b.integrity);
+    await issueSession(u, b, req, deviceName, res);
   }));
 
   // Heartbeat + entitlement check. Call on start and every few minutes; the bot must stop on any non-200.
@@ -344,7 +371,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
   ext.post('/logout', wrap(async (req, res) => {
     try {
       const { user, sid } = await extAuth(req, { allowExpired: true });
-      await ended(user, 'LOGOUT_BY_EXTENSION'); await store.clearSession(user.id, sid);
+      await ended(user, 'LOGOUT_BY_EXTENSION'); await store.clearSession(user.id, sid); await store.updateUser(user.id, {}, { resume: '' });
     } catch (e) {
       if (!(e instanceof HttpError) || e.status !== 401) throw e; // already logged out = fine
     }
@@ -378,7 +405,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
       throw bad;
     }
     const passwordHash = await bcrypt.hash(newPassword, 12);
-    await ended(u, 'PASSWORD_RESET'); await store.updateUser(u.id, { passwordHash, passwordChangedAt: new Date() }, { reset: '', activeSession: '' });
+    await ended(u, 'PASSWORD_RESET'); await store.updateUser(u.id, { passwordHash, passwordChangedAt: new Date() }, { reset: '', activeSession: '', resume: '' });
     res.json({ ok: true, message: 'Password updated. Log in with the new password.' });
   }));
 
@@ -487,7 +514,10 @@ function createApp({ store, mailer, config, telegram, discord }) {
 
   // ---------- admin ----------
   const adm = express.Router();
-  const adminCookie = { httpOnly: true, sameSite: 'strict', secure: config.isProd, path: '/', maxAge: 2 * 60 * MIN };
+  // Sliding session: a token lives 12 h and is renewed on use once less than 6 h are left, up to 7 days after the real login.
+  const ADMIN_TTL = 12 * 60 * MIN, ADMIN_RENEW = 6 * 60 * MIN, ADMIN_MAX = 7 * 24 * 60 * MIN;
+  const adminCookie = { httpOnly: true, sameSite: 'strict', secure: config.isProd, path: '/', maxAge: ADMIN_TTL };
+  const adminToken = (t0) => jwt.sign({ t0 }, config.jwtSecret, { algorithm: 'HS256', subject: config.adminEmail, audience: 'admin', issuer: 'botatos', expiresIn: Math.floor(ADMIN_TTL / 1000) });
 
   function adminAuth(req, res, next) {
     try {
@@ -496,6 +526,8 @@ function createApp({ store, mailer, config, telegram, discord }) {
       if (!t) throw new HttpError(401, 'UNAUTHORIZED', 'Login required');
       const p = jwt.verify(t, config.jwtSecret, { algorithms: ['HS256'], audience: 'admin', issuer: 'botatos' });
       if (p.sub !== config.adminEmail) throw new Error('x');
+      const t0 = Number(p.t0) || p.iat * 1000;
+      if (p.exp * 1000 - Date.now() < ADMIN_RENEW && Date.now() - t0 < ADMIN_MAX) res.cookie('adm', adminToken(t0), adminCookie);
       next();
     } catch (e) { next(e instanceof HttpError ? e : new HttpError(401, 'UNAUTHORIZED', 'Login required')); }
   }
@@ -509,8 +541,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
       passOk = config.adminPasswordHash ? await bcrypt.compare(b.password, config.adminPasswordHash) : safeEq(b.password, config.adminPassword);
     }
     if (!emailOk || !passOk) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Wrong email or password.');
-    const t = jwt.sign({}, config.jwtSecret, { algorithm: 'HS256', subject: config.adminEmail, audience: 'admin', issuer: 'botatos', expiresIn: '2h' });
-    res.cookie('adm', t, adminCookie);
+    res.cookie('adm', adminToken(Date.now()), adminCookie);
     res.json({ ok: true });
   }));
   adm.post('/logout', (req, res) => { res.clearCookie('adm', { path: '/' }); res.json({ ok: true }); });
@@ -561,7 +592,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     if (b.disabled !== undefined) { set.disabled = !!b.disabled; if (b.disabled) kick = true; }
     if (b.password) { set.passwordHash = await bcrypt.hash(checkPassword(b.password), 12); set.passwordChangedAt = new Date(); unset.reset = ''; kick = true; }
     applyExpiry(b, set);
-    if (kick) { await ended(u, 'ADMIN_EDIT'); unset.activeSession = ''; }
+    if (kick) { await ended(u, 'ADMIN_EDIT'); unset.activeSession = ''; unset.resume = ''; }
     try { const nu = await store.updateUser(u.id, set, unset); res.json({ ok: true, user: adminView(nu, await getCatalog()) }); }
     catch (e) { if (e.code === 'DUP' || e.code === 11000) throw new HttpError(409, 'EMAIL_EXISTS', 'An account with this email already exists.'); throw e; }
   }));
@@ -569,7 +600,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
   adm.post('/users/:id/logout', wrap(async (req, res) => {
     const u = await store.getUserById(req.params.id);
     if (!u) throw new HttpError(404, 'NOT_FOUND', 'No such account');
-    await ended(u, 'ADMIN_FORCE_LOGOUT'); await store.clearSession(u.id);
+    await ended(u, 'ADMIN_FORCE_LOGOUT'); await store.clearSession(u.id); await store.updateUser(u.id, {}, { resume: '' });
     res.json({ ok: true });
   }));
 
@@ -699,7 +730,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
       res.send(fs.readFileSync(path.join(dir, file)));
     });
   }
-  const assets = { 'mark.svg': 'image/svg+xml', 'lockup-on-dark.svg': 'image/svg+xml', 'lockup-on-light.svg': 'image/svg+xml', 'favicon.ico': 'image/x-icon', 'favicon-32.png': 'image/png', 'Sora-Medium.woff2': 'font/woff2', 'Sora-ExtraBold.woff2': 'font/woff2' };
+  const assets = { 'mark.svg': 'image/svg+xml', 'lockup-on-dark.svg': 'image/svg+xml', 'lockup-on-light.svg': 'image/svg+xml', 'favicon.ico': 'image/x-icon', 'favicon-32.png': 'image/png', 'Sora-Medium.woff2': 'font/woff2', 'Sora-ExtraBold.woff2': 'font/woff2', 'Figtree.woff2': 'font/woff2' };
   app.get('/admin/assets/:name', (req, res) => { // logo, favicon and fonts of the dashboard (fixed list, no path from the user)
     const type = Object.prototype.hasOwnProperty.call(assets, req.params.name) && assets[req.params.name];
     if (!type) return res.status(404).json({ ok: false, code: 'NOT_FOUND', message: 'Not found' });

@@ -121,3 +121,14 @@ Same idea as Telegram, but there is no shared bot: each account sets its own cha
 - `POST /api/auth/discord/test` -> 200 `{ ok:true, sent:true }` | `{ ok:true, sent:false, reason:"NO_WEBHOOK" }`, 502 `DISCORD_FAILED`.
 - `POST /api/auth/notify/offer` now sends to every channel the account has (Telegram chat, Discord webhook). 200 `{ ok:true, sent:true, channels:{ telegram: true|false|null, discord: true|false|null } }` (null = not set up; false = that channel failed). 200 `{ sent:false, reason }` when nothing is set up. 502 only when every configured channel failed (`TELEGRAM_FAILED` or `DISCORD_FAILED`, with `channels`). Never affects the session; do not stop the bot.
 - Mentions in the message never ping anyone (`allowed_mentions.parse = []`).
+
+## Silent sign-in again: `resumeKey` and `/resume` (v0.8.0)
+Login and resume answers carry `resumeKey` (string, a secret bound to the account AND the deviceId). Keep it next to the tokens (chrome.storage.local, never log it).
+`POST /api/auth/resume { deviceId, resumeKey, deviceName?, storeName?, integrity? }` (no Bearer) = same answer as login (new tokens + a NEW `resumeKey`, the old one stops working), without the password. Use it when a call answered 401 `SESSION_REPLACED` / `SESSION_EXPIRED` / `UNAUTHORIZED` and the refresh did not help, or the stored session is gone but the resumeKey is still there.
+- 401 `RESUME_INVALID`: key unknown, replaced, or from another device: show the login form.
+- It also answers like login: 403 `ACCOUNT_BANNED`, `UPDATE_REQUIRED`, `ACCOUNT_DISABLED`, `SUBSCRIPTION_EXPIRED`, `STORE_MISMATCH`, 409 `VERSION_UNKNOWN`, 400 `INTEGRITY_REQUIRED` (treat exactly as at login, do not retry).
+- The server deletes the key on: extension logout, admin force logout, admin edit that kicks (email, store, password, disable), password reset, ban. A login on another device replaces it, so resume can never take the seat from another device.
+- The extension must DELETE its stored resumeKey when the person presses Log out, and on ACCOUNT_BANNED / UPDATE_REQUIRED / RESUME_INVALID. Try resume at most once per failure (no loops).
+
+## Admin dashboard session (v0.8.0)
+The admin cookie is a sliding session: 12 h, renewed automatically on use when less than 6 h are left, with a hard cap of 7 days after the real login. The open dashboard polls every 30 s, so it stays signed in while it is open.

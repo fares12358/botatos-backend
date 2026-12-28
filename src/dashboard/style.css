@@ -1,27 +1,28 @@
-/* Autorado brand: Ink #0B1020, Gold #F5B63A, Mist #F4F6FB (Night, Edge, Steel, Slate and Line are the kit's tints). Gold is a fill with Ink text, never text on light. */
+/* Autorado_Boost dashboard, same look as the extension options page: white, yellow, black.
+   Yellow (#F5B63A) is only: the main button, what is switched on or selected, the active menu item. It is a fill with black text, never text on white.
+   Red is for errors, green for "connected". The side menu is always black. */
 @font-face{font-family:Sora;src:url(/admin/assets/Sora-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Sora;src:url(/admin/assets/Sora-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Figtree;src:url(/admin/assets/Figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
 
-/* ---- tokens: dark default, light via system or [data-theme] ---- */
+/* ---- tokens: light default, dark via system or [data-theme] ---- */
 :root{
-  --bg:#0B1020;--side:#0E1428;--card:#141B33;--card2:#1A2342;--line:#2A3558;--tx:#F4F6FB;--mut:#9AA4BC;
-  --acc:#F5B63A;--acc-t:#F5B63A;--ink:#0B1020;--hover:#1D2748;
-  --ok:#3ecf8e;--ok-bg:rgba(62,207,142,.14);--warn:#ffb25e;--warn-bg:rgba(255,178,94,.14);
-  --err:#ff8080;--err-bg:rgba(255,128,128,.14);--idle:#6B7694;--shadow:0 12px 40px rgba(0,0,0,.45);
-  --ui:Sora,system-ui,Segoe UI,Tahoma,sans-serif;--r:12px;color-scheme:dark;
+  --bg:#FFFFFF;--side:#0A0A0A;--card:#FFFFFF;--card2:#F6F6F4;--line:#E3E3DF;--tx:#0A0A0A;--mut:#5A5A55;
+  --acc:#F5B63A;--acc-t:#0A0A0A;--ink:#0A0A0A;--hover:#F6F6F4;--soft:#FFF2D2;
+  --ok:#15803D;--ok-bg:#E3F5EC;--warn:#7A4F00;--warn-bg:#FFF2D2;
+  --err:#B3261E;--err-bg:#FDECEA;--idle:#8A8A84;--shadow:0 12px 40px rgba(10,10,10,.16);
+  --ui:Sora,system-ui,Segoe UI,Tahoma,sans-serif;--body:Figtree,Segoe UI,system-ui,Tahoma,sans-serif;--r:14px;color-scheme:light;
 }
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){
-  --bg:#F4F6FB;--side:#fff;--card:#fff;--card2:#F4F6FB;--line:#D5DBE8;--tx:#0B1020;--mut:#4A5568;
-  --acc-t:#7A4F00;--hover:#EAEEF7;--ok:#0e7a4b;--ok-bg:#E3F5EC;--warn:#8f4708;--warn-bg:#FFF0DC;
-  --err:#b42323;--err-bg:#FDE8E8;--idle:#6B7694;--shadow:0 12px 40px rgba(11,16,32,.18);color-scheme:light}}
-:root[data-theme=light]{
-  --bg:#F4F6FB;--side:#fff;--card:#fff;--card2:#F4F6FB;--line:#D5DBE8;--tx:#0B1020;--mut:#4A5568;
-  --acc-t:#7A4F00;--hover:#EAEEF7;--ok:#0e7a4b;--ok-bg:#E3F5EC;--warn:#8f4708;--warn-bg:#FFF0DC;
-  --err:#b42323;--err-bg:#FDE8E8;--idle:#6B7694;--shadow:0 12px 40px rgba(11,16,32,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0A0A0A;--card:#171716;--card2:#242422;--line:#2C2C29;--tx:#FFFFFF;--mut:#B0B0A9;--acc-t:#F5B63A;--hover:#1D1D1B;--soft:#33270B;
+  --ok:#4ADE80;--ok-bg:rgba(74,222,128,.14);--warn:#F5B63A;--warn-bg:#33270B;--err:#FF8A80;--err-bg:#3A1512;--idle:#7C7C75;--shadow:0 12px 40px rgba(0,0,0,.55);color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#0A0A0A;--card:#171716;--card2:#242422;--line:#2C2C29;--tx:#FFFFFF;--mut:#B0B0A9;--acc-t:#F5B63A;--hover:#1D1D1B;--soft:#33270B;
+  --ok:#4ADE80;--ok-bg:rgba(74,222,128,.14);--warn:#F5B63A;--warn-bg:#33270B;--err:#FF8A80;--err-bg:#3A1512;--idle:#7C7C75;--shadow:0 12px 40px rgba(0,0,0,.55);color-scheme:dark}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,Segoe UI,Tahoma,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h1,h2{font-family:var(--ui);font-weight:800;margin:0}
@@ -201,6 +202,46 @@ legend{padding:0 6px}
 .toast{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--ok);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);max-width:min(520px,100%)}
 .toast.err{border-inline-start-color:var(--err)}
 
+/* ---- v2 skin (matches the extension) ---- */
+h1{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 2px var(--tx)}
+input,select,textarea{border-radius:8px;border-color:#8A8A84}
+:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{border-color:#7C7C75}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) input,:root:not([data-theme=light]) select,:root:not([data-theme=light]) textarea{border-color:#7C7C75}}
+.btn,.icon-btn,.menu button{border-radius:8px}
+.btn{font-weight:500}
+.btn:hover{border-color:var(--tx)}
+.btn.primary{font-weight:800}
+.btn.primary:hover{background:#FFC653;border-color:#FFC653;filter:none}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.card,.panel,.stat,.ban,.m-body{border-radius:var(--r)}
+.stat:hover{border-color:var(--tx)}
+.stat b{letter-spacing:-.02em}
+th{background:var(--card2);color:var(--mut);font-weight:700}
+tbody tr:hover td{background:var(--card2)}
+.badge.new{background:var(--acc);color:#0A0A0A}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.chips label:has(input:checked),.seg label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#0A0A0A;font-weight:700}
+.chips label:has(input:checked) input{accent-color:#0A0A0A}
+.switch input:checked{background:var(--acc);border-color:var(--acc)}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.login{border-radius:var(--r);box-shadow:var(--shadow)}
+.login h1{font-size:16px;font-weight:500}
+
+/* side menu: always black, active item is the yellow fill */
+.side{--tx:#FFFFFF;--mut:#B4B4AD;--line:#2C2C29;--hover:#1D1D1B;--card2:#1D1D1B;--acc-t:#F5B63A;background:#0A0A0A;color:#fff;border-inline-end:1px solid #2C2C29}
+.side .btn,.side .icon-btn{background:#1D1D1B;border-color:#3A3A36;color:#fff}
+.side .btn:hover,.side .icon-btn:hover{border-color:#fff}
+.nav button{color:#C9C9C3;border-radius:8px;font-weight:500;min-height:42px}
+.nav button:hover{background:#1D1D1B;color:#fff}
+.nav button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#0A0A0A;font-weight:700;box-shadow:none}
+[dir=rtl] .nav button[aria-current=true]{box-shadow:none}
+.nav .n{background:#2C2C29;border-color:transparent;color:#fff;font-weight:700}
+.nav button[aria-current=true] .n{background:#0A0A0A;color:#fff}
+.nav .n.alert{background:var(--acc);color:#0A0A0A}
+.nav button[aria-current=true] .n.alert{background:#0A0A0A;color:var(--acc)}
+.side .ver{color:#B4B4AD}
+
 /* ---- responsive ---- */
 @media (max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:860px){
@@ -210,7 +251,7 @@ legend{padding:0 6px}
   .side-top{flex:1}
   .side-bottom{margin:0;display:flex;order:2}.side-bottom #outBtn{grid-column:auto}
   .nav{order:3;width:100%;display:flex;overflow-x:auto;gap:6px;padding-bottom:2px}
-  .nav button{width:auto;white-space:nowrap;border-color:var(--line)}
+  .nav button{width:auto;white-space:nowrap}
   .nav hr{display:none}
   .main{padding:14px 12px 32px}
   .search input{width:100%}.search{flex:1;min-width:150px}

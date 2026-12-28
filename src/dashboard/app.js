@@ -103,7 +103,7 @@
     const dark = darkNow();
     document.querySelectorAll('.js-logo').forEach((i) => { i.src = '/admin/assets/' + (dark ? 'lockup-on-dark.svg' : 'lockup-on-light.svg'); });
     $('themeBtn').textContent = dark ? '☀' : '☾';
-    document.querySelector('meta[name=theme-color]').content = dark ? '#0B1020' : '#F4F6FB';
+    document.querySelector('meta[name=theme-color]').content = dark ? '#0A0A0A' : '#FFFFFF';
   }
   function applyLang() {
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -208,7 +208,16 @@
       if (!S.loaded) throw e;
     }
   }
-  function startPoll() { stopPoll(); pollTimer = setInterval(() => { if (!document.hidden && S.loaded) load(true).catch(() => {}); }, 30000); }
+  // While the tab is hidden only a light call every ~5 minutes keeps the (sliding) admin session alive; back in view it refreshes at once.
+  function startPoll() {
+    stopPoll(); let n = 0;
+    pollTimer = setInterval(() => {
+      if (!S.loaded) return;
+      if (!document.hidden) load(true).catch(() => {});
+      else if (++n % 10 === 0) api('GET', '/me').catch(() => {});
+    }, 30000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.loaded) load(true).catch(() => {}); });
   function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
 
   // ---------- render ----------
