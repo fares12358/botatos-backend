@@ -125,3 +125,23 @@ test('tampered / wrong-audience token rejected', async () => {
   await c.agent.post('/api/auth/session').set('Authorization', 'Bearer abc.def.ghi').expect(401);
   await c.agent.post('/api/auth/session').expect(401);
 });
+
+test('change password while logged in: checks the current one, keeps this device signed in', async () => {
+  const c = setup(); await makeUser(c);
+  const r = await login(c).expect(200); const auth = { Authorization: 'Bearer ' + r.body.accessToken };
+  await c.agent.post('/api/auth/password').send({ currentPassword: 'UserPass123', newPassword: 'BrandNew123' }).expect(401); // no token
+  await c.agent.post('/api/auth/password').set(auth).send({ currentPassword: 'wrong-one', newPassword: 'BrandNew123' }).expect(403);
+  await c.agent.post('/api/auth/password').set(auth).send({ currentPassword: 'UserPass123', newPassword: 'short' }).expect(400);
+  await c.agent.post('/api/auth/password').set(auth).send({ currentPassword: 'UserPass123', newPassword: 'UserPass123' }).expect(400);
+  await c.agent.post('/api/auth/password').set(auth).send({ newPassword: 'BrandNew123' }).expect(400);
+  await c.agent.post('/api/auth/password').set(auth).send({ currentPassword: 'UserPass123', newPassword: 'BrandNew123' }).expect(200);
+  await c.agent.post('/api/auth/session').set(auth).expect(200); // this device is still signed in
+  await c.agent.post('/api/auth/password').set(auth).send({ currentPassword: 'UserPass123', newPassword: 'Another1234' }).expect(403); // the old password no longer works
+});
+
+test('change password: wrong current passwords are limited per account', async () => {
+  const c = setup(); await makeUser(c);
+  const r = await login(c).expect(200); const auth = { Authorization: 'Bearer ' + r.body.accessToken };
+  let last = 0; for (let i = 0; i < 10; i++) last = (await c.agent.post('/api/auth/password').set(auth).send({ currentPassword: 'nope-' + i, newPassword: 'BrandNew123' })).status;
+  assert.equal(last, 429);
+});

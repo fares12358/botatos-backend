@@ -24,6 +24,7 @@ function getConfig(env = process.env) {
     integrityMode: String(env.INTEGRITY_MODE || 'enforce').toLowerCase() === 'off' ? 'off' : 'enforce',
     releaseKey: env.RELEASE_KEY || '',
     gamesCatalogPath: env.GAMES_CATALOG_PATH || '',
+    gamesSectionsPath: env.GAMES_SECTIONS_PATH || '',
     telegramToken: String(env.TELEGRAM_BOT_TOKEN || '').trim(),
     telegramWebhookSecret: String(env.TELEGRAM_WEBHOOK_SECRET || '').trim(),
     isProd: env.NODE_ENV === 'production' || !!env.VERCEL,

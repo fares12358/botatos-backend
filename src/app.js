@@ -9,7 +9,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { buildCatalog, normEntry, seedFile, SLUG_RE } = require('./games');
+const { buildCatalog, normEntry, seedFile, sectionsFile, SLUG_RE, SECTIONS } = require('./games');
 const { HEX64, VERSION, bundleHash, cleanFiles, diffFiles } = require('./integrity');
 
 const MIN = 60 * 1000;
@@ -31,7 +31,8 @@ function createApp({ store, mailer, config, telegram, discord }) {
   telegram = telegram || createTelegram(config);
   discord = discord || createDiscord();
   const catalogFile = config.gamesCatalogPath || seedFile(path.join(__dirname, '..'));
-  const getCatalog = async () => buildCatalog(await store.listGames(), catalogFile, config.extraGames);
+  const sectionsPath = config.gamesSectionsPath || sectionsFile(path.join(__dirname, '..'));
+  const getCatalog = async () => buildCatalog(await store.listGames(), catalogFile, config.extraGames, sectionsPath);
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -99,6 +100,45 @@ function createApp({ store, mailer, config, telegram, discord }) {
     }
     return out;
   };
+
+  // ---------- permissions: Boost / Items / Top-ups ----------
+  // perms = { boost:{enabled, games:[slug]}, items:{...}, topups:{...} }. Accounts made before this (no perms): Boost on with their games,
+  // Items / Top-ups on only where auto pricing was allowed, for every game of that section (games not stored = "all", allGames=true).
+  const sectionSlugs = (cat, sec) => cat.list.filter((g) => (g.sections || ['boost']).includes(sec)).map((g) => g.slug);
+  function permsOf(u, cat) {
+    const ap = apFull(u), p = u && u.perms, out = {};
+    for (const s of SECTIONS) {
+      const raw = p && p[s];
+      if (raw) out[s] = { enabled: raw.enabled === true, games: Array.isArray(raw.games) ? [...raw.games] : sectionSlugs(cat, s), allGames: !Array.isArray(raw.games) };
+      else if (s === 'boost') out[s] = { enabled: true, games: [...((u && u.games) || [])], allGames: false };
+      else out[s] = { enabled: ap[s] === true, games: sectionSlugs(cat, s), allGames: true };
+    }
+    return out;
+  }
+  const blankPerms = () => ({ boost: { enabled: true, games: [], allGames: false }, items: { enabled: false, games: [], allGames: false }, topups: { enabled: false, games: [], allGames: false } });
+  // v = {boost:{enabled?, games?}, ...}; cur = the resolved perms to start from. Games must exist AND carry that section's label (or be held already).
+  function applyPerms(v, cur, cat) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) throw new HttpError(400, 'INVALID_INPUT', 'permissions must be an object like {boost:{enabled:true,games:[...]}}');
+    const out = JSON.parse(JSON.stringify(cur));
+    for (const s of Object.keys(v)) {
+      if (!SECTIONS.includes(s)) throw new HttpError(400, 'INVALID_INPUT', `unknown section: ${s}`);
+      const x = v[s]; if (!x || typeof x !== 'object' || Array.isArray(x)) throw new HttpError(400, 'INVALID_INPUT', `permissions.${s} must be an object`);
+      if (x.enabled !== undefined) { if (typeof x.enabled !== 'boolean') throw new HttpError(400, 'INVALID_INPUT', `permissions.${s}.enabled must be true or false`); out[s].enabled = x.enabled; }
+      if (x.games !== undefined) {
+        if (!Array.isArray(x.games) || x.games.length > 1000) throw new HttpError(400, 'INVALID_INPUT', `permissions.${s}.games must be an array`);
+        const had = new Set(cur[s].games), list = [...new Set(x.games.map((g) => String(g).trim().toLowerCase()))];
+        for (const g of list) { const e = cat.bySlug.get(g); if (!had.has(g) && !(e && (e.sections || ['boost']).includes(s))) throw new HttpError(400, 'INVALID_INPUT', `game "${g}" is not available for ${s}`); }
+        out[s].games = list; out[s].allGames = false;
+      }
+    }
+    return out;
+  }
+  // the DB fields that follow from the perms (the old fields stay in step for older code)
+  const permFields = (P, u) => ({
+    perms: Object.fromEntries(SECTIONS.map((s) => [s, { enabled: P[s].enabled, games: P[s].games }])),
+    games: P.boost.games,
+    autoPricing: { ...apFull(u), items: P.items.enabled, topups: P.topups.enabled },
+  });
   const sameStore = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
   // Account games are catalog slugs. Values already on the account stay valid even if the catalog no longer has them.
   const normGames = async (v, existing = []) => {
@@ -137,15 +177,19 @@ function createApp({ store, mailer, config, telegram, discord }) {
   }
   // games = slugs (as before); gameIds = Eldorado numeric ids derived from the catalog; gamesDetail for display.
   const profileFor = async (u) => {
-    const cat = await getCatalog(); const slugs = u.games || [];
-    const det = slugs.map((s) => cat.bySlug.get(s)).filter((g) => g && g.id != null);
+    const cat = await getCatalog(); const P = permsOf(u, cat);
+    const detail = (slugs) => slugs.map((sl) => cat.bySlug.get(sl)).filter((g) => g && g.id != null).map((g) => ({ id: g.id, slug: g.slug, name: g.name, alias: g.alias || null }));
+    const permissions = {};
+    for (const s of SECTIONS) { const d = P[s].enabled ? detail(P[s].games) : []; permissions[s] = { enabled: P[s].enabled, allGames: P[s].allGames, gameIds: d.map((g) => g.id), games: d }; }
+    const bs = P.boost.enabled ? P.boost.games : [];
     return {
     email: u.email,
     storeName: u.storeName,
-    games: slugs,
-    gameIds: det.map((g) => g.id),
-    autoPricing: apFull(u),
-    gamesDetail: det.map((g) => ({ id: g.id, slug: g.slug, name: g.name, alias: g.alias || null })),
+    games: bs,
+    gameIds: permissions.boost.gameIds,
+    autoPricing: { ...apFull(u), items: P.items.enabled, topups: P.topups.enabled },
+    gamesDetail: permissions.boost.games,
+    permissions,
     permanent: !!u.permanent,
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString(),
     telegram: !!(telegram.enabled && u.telegramChatId),
@@ -160,7 +204,9 @@ function createApp({ store, mailer, config, telegram, discord }) {
     email: u.email,
     storeName: u.storeName,
     games: u.games || [],
-    autoPricing: apFull(u),
+    autoPricing: cat ? { ...apFull(u), items: permsOf(u, cat).items.enabled, topups: permsOf(u, cat).topups.enabled } : apFull(u),
+    permissions: cat ? permsOf(u, cat) : null,
+    legacyPerms: !u.perms,
     unknownGames: cat ? (u.games || []).filter((g) => !cat.bySlug.has(g)) : [],
     permanent: !!u.permanent,
     expiresAt: u.permanent || !u.expiresAt ? null : new Date(u.expiresAt).toISOString().slice(0, 10),
@@ -429,6 +475,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
   ext.post('/notify/offer', limit('notify-ip', 120, 15 * MIN, byIp), wrap(async (req, res) => {
     const { user } = await extAuth(req);
     const pr = problem(user); if (pr) throw pr;
+    if (!permsOf(user, await getCatalog()).boost.enabled) throw new HttpError(403, 'PERMISSION_DENIED', 'This account may not use the Boost section.', { section: 'boost' });
     const tgOn = telegram.enabled && !!user.telegramChatId, dcOn = !!user.discordWebhook;
     if (!tgOn && !dcOn) return res.json({ ok: true, sent: false, reason: dcOn || telegram.enabled ? 'NO_CHAT_ID' : 'TELEGRAM_OFF' });
     const [tg, dc] = await Promise.all([
@@ -532,37 +579,63 @@ function createApp({ store, mailer, config, telegram, discord }) {
   // Sliding session: a token lives 12 h and is renewed on use once less than 6 h are left, up to 7 days after the real login.
   const ADMIN_TTL = 12 * 60 * MIN, ADMIN_RENEW = 6 * 60 * MIN, ADMIN_MAX = 7 * 24 * 60 * MIN;
   const adminCookie = { httpOnly: true, sameSite: 'strict', secure: config.isProd, path: '/', maxAge: ADMIN_TTL };
-  const adminToken = (t0) => jwt.sign({ t0 }, config.jwtSecret, { algorithm: 'HS256', subject: config.adminEmail, audience: 'admin', issuer: 'botatos', expiresIn: Math.floor(ADMIN_TTL / 1000) });
+  const adminToken = (t0, creds) => jwt.sign({ t0, ep: creds.epoch }, config.jwtSecret, { algorithm: 'HS256', subject: creds.email, audience: 'admin', issuer: 'botatos', expiresIn: Math.floor(ADMIN_TTL / 1000) });
 
-  function adminAuth(req, res, next) {
+  async function adminAuth(req, res, next) {
     try {
       if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'dashboard') throw new HttpError(403, 'FORBIDDEN', 'Bad request origin');
       const t = req.cookies && req.cookies.adm;
       if (!t) throw new HttpError(401, 'UNAUTHORIZED', 'Login required');
       const p = jwt.verify(t, config.jwtSecret, { algorithms: ['HS256'], audience: 'admin', issuer: 'botatos' });
-      if (p.sub !== config.adminEmail) throw new Error('x');
+      const creds = await adminCreds();
+      if (p.sub !== creds.email || (Number(p.ep) || 0) !== creds.epoch) throw new Error('x'); // email or password changed: older sessions end
       const t0 = Number(p.t0) || p.iat * 1000;
-      if (p.exp * 1000 - Date.now() < ADMIN_RENEW && Date.now() - t0 < ADMIN_MAX) res.cookie('adm', adminToken(t0), adminCookie);
+      if (p.exp * 1000 - Date.now() < ADMIN_RENEW && Date.now() - t0 < ADMIN_MAX) res.cookie('adm', adminToken(t0, creds), adminCookie);
+      req.adminCreds = creds;
       next();
     } catch (e) { next(e instanceof HttpError ? e : new HttpError(401, 'UNAUTHORIZED', 'Login required')); }
   }
 
+  // Admin email/password: the values in the database (set from the dashboard) win; .env is the starting point and the fallback.
+  async function adminCreds() {
+    const st = (await store.getSettings()) || {};
+    return { email: st.adminEmail || config.adminEmail, hash: st.adminPasswordHash || '', epoch: Number(st.adminEpoch) || 0 };
+  }
+  async function adminPassOk(creds, pw) {
+    if (typeof pw !== 'string' || !pw || pw.length > 200) return false;
+    if (creds.hash) return bcrypt.compare(pw, creds.hash);
+    return config.adminPasswordHash ? bcrypt.compare(pw, config.adminPasswordHash) : safeEq(pw, config.adminPassword);
+  }
   adm.post('/login', limit('admin-ip', 10, 15 * MIN, byIp), wrap(async (req, res) => {
     const b = req.body || {};
     if (req.headers['x-requested-with'] !== 'dashboard') throw new HttpError(403, 'FORBIDDEN', 'Bad request origin');
-    const emailOk = typeof b.email === 'string' && safeEq(b.email.trim().toLowerCase(), config.adminEmail);
-    let passOk = false;
-    if (typeof b.password === 'string' && b.password.length < 200) {
-      passOk = config.adminPasswordHash ? await bcrypt.compare(b.password, config.adminPasswordHash) : safeEq(b.password, config.adminPassword);
-    }
+    const creds = await adminCreds();
+    const emailOk = typeof b.email === 'string' && safeEq(b.email.trim().toLowerCase(), creds.email);
+    const passOk = await adminPassOk(creds, b.password);
     if (!emailOk || !passOk) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Wrong email or password.');
-    res.cookie('adm', adminToken(Date.now()), adminCookie);
+    res.cookie('adm', adminToken(Date.now(), creds), adminCookie);
     res.json({ ok: true });
   }));
   adm.post('/logout', (req, res) => { res.clearCookie('adm', { path: '/' }); res.json({ ok: true }); });
 
   adm.use(adminAuth);
-  adm.get('/me', (req, res) => res.json({ ok: true, email: config.adminEmail }));
+  adm.get('/me', (req, res) => res.json({ ok: true, email: req.adminCreds.email }));
+  // Change the admin email and/or password. Needs the current password. Other admin sessions end; this one continues.
+  adm.patch('/account', limit('admin-acct', 10, 15 * MIN, byIp), wrap(async (req, res) => {
+    const b = req.body || {}; const creds = req.adminCreds;
+    if (!(await adminPassOk(creds, b.currentPassword))) throw new HttpError(401, 'INVALID_CREDENTIALS', 'The current password is wrong.');
+    const set = {};
+    if (b.email !== undefined && String(b.email).trim() !== '') {
+      const e = normEmail(b.email); if (e !== creds.email) set.adminEmail = e;
+    }
+    if (b.newPassword !== undefined && b.newPassword !== '') set.adminPasswordHash = await bcrypt.hash(checkPassword(b.newPassword, 'newPassword'), 12);
+    if (!Object.keys(set).length) throw new HttpError(400, 'INVALID_INPUT', 'Nothing to change.');
+    set.adminEpoch = creds.epoch + 1;
+    await store.setSettings(set);
+    const nc = await adminCreds();
+    res.cookie('adm', adminToken(Date.now(), nc), adminCookie);
+    res.json({ ok: true, email: nc.email });
+  }));
   adm.get('/meta', wrap(async (req, res) => res.json({ ok: true, games: (await getCatalog()).list, version: require('../package.json').version, telegram: telegram.enabled })));
   adm.get('/users', wrap(async (req, res) => { const cat = await getCatalog(); res.json({ ok: true, users: (await store.listUsers()).map((u) => adminView(u, cat)) }); }));
 
@@ -580,8 +653,6 @@ function createApp({ store, mailer, config, telegram, discord }) {
       email: normEmail(b.email),
       passwordHash: await bcrypt.hash(checkPassword(b.password), 12),
       storeName: normStore(b.storeName),
-      games: await normGames(b.games || []),
-      autoPricing: normAutoPricing(b.autoPricing || {}),
       permanent: false, expiresAt: null,
       disabled: false,
       note: typeof b.note === 'string' ? b.note.slice(0, 300) : '',
@@ -590,6 +661,13 @@ function createApp({ store, mailer, config, telegram, discord }) {
     };
     if (b.permanent === undefined && b.expiresAt == null) throw new HttpError(400, 'INVALID_INPUT', 'Set permanent or expiresAt');
     applyExpiry(b, doc);
+    // new accounts: Boost on, Items / Top-ups off, no games, until the admin says otherwise
+    const cat = await getCatalog(); let P = blankPerms();
+    if (b.games !== undefined) P.boost.games = await normGames(b.games);
+    const ap = b.autoPricing !== undefined ? normAutoPricing(b.autoPricing) : null;
+    if (ap) { P.items.enabled = ap.items; P.topups.enabled = ap.topups; }
+    if (b.permissions !== undefined) P = applyPerms(b.permissions, P, cat);
+    Object.assign(doc, permFields(P, { autoPricing: ap || {} }));
     try { const u = await store.createUser(doc); res.status(201).json({ ok: true, user: adminView(u, await getCatalog()) }); }
     catch (e) { if (e.code === 'DUP') throw new HttpError(409, 'EMAIL_EXISTS', 'An account with this email already exists.'); throw e; }
   }));
@@ -604,8 +682,15 @@ function createApp({ store, mailer, config, telegram, discord }) {
     // The dashboard sends the whole form, so email and store are present even when unchanged. Only a real change counts.
     if (b.email !== undefined) { const e = normEmail(b.email); if (e !== u.email) { set.email = e; drop = true; } }
     if (b.storeName !== undefined) { const sn = normStore(b.storeName); if (sn !== u.storeName) { set.storeName = sn; drop = true; } }
-    if (b.games !== undefined) set.games = await normGames(b.games, u.games || []);
-    if (b.autoPricing !== undefined) set.autoPricing = normAutoPricing(b.autoPricing, u.autoPricing); // no logout: the extension picks it up on its next check
+    // permissions (Boost / Items / Top-ups). The old fields games and autoPricing still work and feed the same perms. No logout: the extension picks it up on its next check.
+    if (b.games !== undefined || b.autoPricing !== undefined || b.permissions !== undefined) {
+      const cat = await getCatalog(); let P = permsOf(u, cat);
+      if (b.games !== undefined) { P.boost.games = await normGames(b.games, u.games || []); P.boost.allGames = false; }
+      const ap = b.autoPricing !== undefined ? normAutoPricing(b.autoPricing, u.autoPricing) : null;
+      if (ap) { P.items.enabled = ap.items; P.topups.enabled = ap.topups; }
+      if (b.permissions !== undefined) P = applyPerms(b.permissions, P, cat);
+      Object.assign(set, permFields(P, { autoPricing: ap || u.autoPricing }));
+    }
     if (b.note !== undefined) set.note = String(b.note).slice(0, 300);
     if (b.telegramChatId !== undefined) { const c = normChat(b.telegramChatId); if (c) set.telegramChatId = c; else unset.telegramChatId = ''; }
     if (b.disabled !== undefined) { set.disabled = !!b.disabled; if (b.disabled) kick = true; }
@@ -653,7 +738,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     return { entry, updated: !!sameSlug };
   }
   const gameInput = (b) => {
-    const e = normEntry({ id: b.id, name: b.name, slug: b.slug, alias: b.alias });
+    const e = normEntry({ id: b.id, name: b.name, slug: b.slug, alias: b.alias, sections: b.sections });
     if (!e) throw new HttpError(400, 'INVALID_INPUT', 'id must be a non-negative integer, name 1-80 chars, slug a-z0-9_- (2-32)');
     return e;
   };
@@ -662,7 +747,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     const slug = String(req.params.slug).toLowerCase(); const cat = await getCatalog();
     if (!cat.bySlug.has(slug)) throw new HttpError(404, 'NOT_FOUND', 'No such game');
     const cur = cat.bySlug.get(slug); const b = req.body || {};
-    const r = await putGameChecked(gameInput({ id: b.id !== undefined ? b.id : cur.id, name: b.name !== undefined ? b.name : cur.name, slug, alias: b.alias !== undefined ? b.alias : cur.alias }));
+    const r = await putGameChecked(gameInput({ id: b.id !== undefined ? b.id : cur.id, name: b.name !== undefined ? b.name : cur.name, slug, alias: b.alias !== undefined ? b.alias : cur.alias, sections: b.sections !== undefined ? b.sections : cur.sections }));
     res.json({ ok: true, game: r.entry });
   }));
   adm.delete('/games/:slug', wrap(async (req, res) => {
@@ -674,8 +759,12 @@ function createApp({ store, mailer, config, telegram, discord }) {
     if (!Array.isArray(raw) || !raw.length || raw.length > 1000) throw new HttpError(400, 'INVALID_INPUT', 'send {games:[{id,name,slug?}]} (1-1000 entries)');
     let added = 0, updated = 0; const skipped = [];
     for (const item of raw) {
-      const e = normEntry(item || {});
+      let e = normEntry(item || {});
       if (!e) { skipped.push({ entry: item, reason: 'invalid' }); continue; }
+      // an id that is already in the catalog: keep its name and slug, only add the labels (import "Items" or "Top-ups" lists this way)
+      const known = (await getCatalog()).byId.get(e.id);
+      if (known && known.slug !== e.slug) e = { ...known, sections: SECTIONS.filter((x) => known.sections.includes(x) || e.sections.includes(x)) };
+      else if (known && known.slug === e.slug && !(item && item.sections)) e = { ...known };
       try { const r = await putGameChecked(e); if (r.updated) updated++; else added++; }
       catch (err) { if (err instanceof HttpError) skipped.push({ entry: e, reason: err.code }); else throw err; }
     }

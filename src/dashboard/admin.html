@@ -88,61 +88,15 @@
         </table>
         <div id="empty" class="empty hidden"></div>
       </div>
+      <div class="pager hidden" id="pgAcct"></div>
     </section>
 
-    <section id="bansPanel" class="hidden">
-      <div id="banList" class="bans"></div>
-      <h2 class="sub" id="histTitle"></h2>
-      <div class="panel"><ul id="histList" class="hist"></ul></div>
-    </section>
+    <section id="formPanel" class="panel formpage hidden">
 
-    <section id="gamesPanel" class="panel hidden">
-      <div class="toolbar">
-        <input id="gcSearch" type="search" class="grow" data-i18n-ph="gSearch" data-i18n-aria="gSearch" autocomplete="off">
-        <span class="mut" id="gcCount"></span>
-        <button class="btn small" id="gcImport" data-i18n="gImport"></button>
-        <button class="btn primary small" id="gcAdd" data-i18n="gAdd"></button>
-      </div>
-      <div class="tablewrap">
-        <table id="gcTbl">
-          <thead><tr><th data-i18n="gName"></th><th data-i18n="gId"></th><th data-i18n="gSlug"></th><th data-i18n="gUsed"></th><th data-i18n="gSource"></th><th><span class="sr" data-i18n="actions"></span></th></tr></thead>
-          <tbody id="gcRows"></tbody>
-        </table>
-        <div id="gcEmpty" class="empty hidden"></div>
-      </div>
-    </section>
-
-    <section id="relPanel" class="panel hidden">
-      <div class="policy">
-        <h2 data-i18n="pTitle"></h2>
-        <div class="policy-row">
-          <label class="switch"><input type="checkbox" id="pForce"><span data-i18n="pForce"></span></label>
-          <div class="field inline"><label for="pOlder" data-i18n="pOlder"></label><input id="pOlder" class="num" type="number" min="0" max="50" step="1" inputmode="numeric" dir="ltr"></div>
-          <button class="btn primary small" id="pSave" data-i18n="save"></button>
-        </div>
-        <p class="hint" id="pHint"></p>
-      </div>
-      <div class="toolbar">
-        <span class="mut" id="relNote"></span>
-        <button class="btn primary small" id="relNew"></button>
-      </div>
-      <div class="tablewrap">
-        <table id="relTbl">
-          <thead><tr><th data-i18n="relVersion"></th><th data-i18n="relHash"></th><th data-i18n="relFiles"></th><th data-i18n="relDate"></th><th data-i18n="status"></th><th><span class="sr" data-i18n="actions"></span></th></tr></thead>
-          <tbody id="relRows"></tbody>
-        </table>
-        <div id="relEmpty" class="empty hidden"></div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<!-- ============ Create / edit drawer ============ -->
-<dialog id="drawer" class="drawer" aria-labelledby="dTitle">
   <form id="userForm" novalidate>
     <header class="d-head">
+      <button type="button" class="btn ghost small" id="dClose"><span aria-hidden="true" class="bk">←</span> <span data-i18n="back"></span></button>
       <h2 id="dTitle"></h2>
-      <button type="button" class="icon-btn" id="dClose" data-i18n-aria="cancel">✕</button>
     </header>
     <div class="d-body">
       <div class="field">
@@ -165,26 +119,19 @@
         <small class="fe" data-for="storeName"></small>
       </div>
 
-      <fieldset>
-        <legend data-i18n="games"></legend>
-        <div class="row">
-          <button type="button" class="btn ghost small" id="gAll" data-i18n="selectAll"></button>
-          <button type="button" class="btn ghost small" id="gNone" data-i18n="selectNone"></button>
-        </div>
-        <input id="gSearch" type="search" data-i18n-ph="gSearch" data-i18n-aria="gSearch" autocomplete="off">
-        <div id="gameBox" class="chips scroll"></div>
-        <small class="hint" id="gCount"></small>
-        <small class="hint" id="gameHint"></small>
+      <fieldset class="span2 permwrap">
+        <legend data-i18n="permT"></legend>
+        <small class="hint" data-i18n="permHint"></small>
+        <small class="hint warn hidden" id="legacyNote" data-i18n="legacyNote"></small>
+        <div id="permBox" class="perms"></div>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="span2">
         <legend data-i18n="apT"></legend>
         <small class="hint" data-i18n="apHint"></small>
         <div class="chips" id="apBox">
-          <label><input type="checkbox" name="ap_items"><span data-i18n="apItems"></span></label>
           <label><input type="checkbox" name="ap_accounts"><span data-i18n="apAccounts"></span></label>
           <label><input type="checkbox" name="ap_currency"><span data-i18n="apCurrency"></span></label>
-          <label><input type="checkbox" name="ap_topups"><span data-i18n="apTopups"></span></label>
           <label><input type="checkbox" name="ap_giftcards"><span data-i18n="apGiftcards"></span></label>
         </div>
       </fieldset>
@@ -224,7 +171,75 @@
       <button class="btn primary" id="saveBtn" data-i18n="save"></button>
     </footer>
   </form>
-</dialog>
+
+
+</section>
+
+<section id="adminPage" class="panel formpage hidden">
+      <form id="admForm" novalidate>
+        <div class="d-body">
+          <p class="mut span2" id="admCur"></p>
+          <div class="field"><label for="aCur" data-i18n="aCurPw"></label><input id="aCur" type="password" autocomplete="current-password" dir="ltr"><small class="fe" data-for="aCur"></small></div>
+          <div class="field"><label for="aEmail" data-i18n="aNewEmail"></label><input id="aEmail" type="email" autocomplete="off" dir="ltr"><small class="fe" data-for="aEmail"></small></div>
+          <div class="field"><label for="aNew" data-i18n="aNewPw"></label><input id="aNew" type="password" autocomplete="new-password" dir="ltr"><small class="fe" data-for="aNew"></small></div>
+          <div class="field"><label for="aNew2" data-i18n="aNewPw2"></label><input id="aNew2" type="password" autocomplete="new-password" dir="ltr"><small class="fe" data-for="aNew2"></small></div>
+          <small class="hint span2" data-i18n="aHint"></small>
+          <p id="aErr" class="err span2" role="alert"></p>
+        </div>
+        <footer class="d-foot"><button class="btn primary" id="aSave" data-i18n="save"></button></footer>
+      </form>
+    </section>
+
+    <section id="bansPanel" class="hidden">
+      <div id="banList" class="bans"></div>
+      <div class="pager hidden" id="pgBans"></div>
+      <h2 class="sub" id="histTitle"></h2>
+      <div class="panel"><ul id="histList" class="hist"></ul><div class="pager hidden" id="pgHist"></div></div>
+    </section>
+
+    <section id="gamesPanel" class="panel hidden">
+      <div class="toolbar">
+        <input id="gcSearch" type="search" class="grow" data-i18n-ph="gSearch" data-i18n-aria="gSearch" autocomplete="off">
+        <select id="gcSec" aria-label="sections"></select>
+        <span class="mut" id="gcCount"></span>
+        <button class="btn small" id="gcImport" data-i18n="gImport"></button>
+        <button class="btn primary small" id="gcAdd" data-i18n="gAdd"></button>
+      </div>
+      <div class="tablewrap">
+        <table id="gcTbl">
+          <thead><tr><th data-i18n="gName"></th><th data-i18n="gSections"></th><th data-i18n="gId"></th><th data-i18n="gSlug"></th><th data-i18n="gUsed"></th><th data-i18n="gSource"></th><th><span class="sr" data-i18n="actions"></span></th></tr></thead>
+          <tbody id="gcRows"></tbody>
+        </table>
+        <div id="gcEmpty" class="empty hidden"></div>
+      </div>
+      <div class="pager hidden" id="pgGames"></div>
+    </section>
+
+    <section id="relPanel" class="panel hidden">
+      <div class="policy">
+        <h2 data-i18n="pTitle"></h2>
+        <div class="policy-row">
+          <label class="switch"><input type="checkbox" id="pForce"><span data-i18n="pForce"></span></label>
+          <div class="field inline"><label for="pOlder" data-i18n="pOlder"></label><input id="pOlder" class="num" type="number" min="0" max="50" step="1" inputmode="numeric" dir="ltr"></div>
+          <button class="btn primary small" id="pSave" data-i18n="save"></button>
+        </div>
+        <p class="hint" id="pHint"></p>
+      </div>
+      <div class="toolbar">
+        <span class="mut" id="relNote"></span>
+        <button class="btn primary small" id="relNew"></button>
+      </div>
+      <div class="tablewrap">
+        <table id="relTbl">
+          <thead><tr><th data-i18n="relVersion"></th><th data-i18n="relHash"></th><th data-i18n="relFiles"></th><th data-i18n="relDate"></th><th data-i18n="status"></th><th><span class="sr" data-i18n="actions"></span></th></tr></thead>
+          <tbody id="relRows"></tbody>
+        </table>
+        <div id="relEmpty" class="empty hidden"></div>
+      </div>
+      <div class="pager hidden" id="pgRel"></div>
+    </section>
+  </main>
+</div>
 
 <!-- ============ Confirm ============ -->
 <dialog id="confirm" class="modal" aria-labelledby="cTitle">
@@ -276,6 +291,13 @@
     <div class="field"><label for="gdId" data-i18n="gId"></label><input id="gdId" type="number" min="0" step="1" inputmode="numeric" dir="ltr"><small class="hint" data-i18n="gIdHelp"></small></div>
     <div class="field"><label for="gdSlug" data-i18n="gSlug"></label><input id="gdSlug" maxlength="32" dir="ltr" autocomplete="off"><small class="hint" data-i18n="gSlugHelp"></small></div>
     <div class="field"><label for="gdAlias" data-i18n="gAlias"></label><input id="gdAlias" maxlength="80" dir="ltr" autocomplete="off"></div>
+    <div class="field"><label data-i18n="gSections"></label>
+      <div class="chips" id="gdSecBox">
+        <label><input type="checkbox" value="boost"><span data-i18n="secBoost"></span></label>
+        <label><input type="checkbox" value="items"><span data-i18n="secItems"></span></label>
+        <label><input type="checkbox" value="topups"><span data-i18n="secTopups"></span></label>
+      </div>
+      <small class="hint" data-i18n="gSecHelp"></small></div>
     <p id="gdErr" class="err" role="alert"></p>
     <div class="row end">
       <button type="button" class="btn" id="gdCancel" data-i18n="cancel"></button>

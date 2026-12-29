@@ -271,3 +271,49 @@ tbody tr:hover td{background:var(--card2)}
   .acts{justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ---- full page for add / edit account and the admin account page ---- */
+.formpage form{display:block}
+.formpage .d-head{justify-content:flex-start;gap:14px;border-bottom:1px solid var(--line)}
+.formpage .d-head h2{font-size:17px;overflow-wrap:anywhere}
+.formpage .d-body{padding:22px;display:grid;gap:18px 24px;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;align-content:start}
+.formpage .d-body>.span2,.formpage .span2{grid-column:1/-1}
+.formpage .d-foot{position:sticky;bottom:0;background:var(--card);padding:14px 22px}
+.hint.warn{color:var(--warn)}
+@media (max-width:760px){.formpage .d-body{grid-template-columns:1fr;padding:16px}.formpage .d-foot{padding:12px 16px}}
+
+/* ---- permissions: three sections ---- */
+.perms{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.perm{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;background:var(--card);min-width:0}
+.perm.off{background:var(--card2)}
+.perm-head{display:grid;gap:4px}
+.perm-head .switch{font-weight:700;font-family:var(--ui)}
+.perm-body{display:grid;gap:10px;min-width:0}
+.perm-body .row{display:flex;gap:8px;flex-wrap:wrap}
+.perm-body .chips.scroll{max-height:240px}
+
+/* ---- custom dropdown (extension look) ---- */
+.dd{position:relative;display:inline-block;min-width:150px}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 12px;background:var(--bg);border:1px solid #8A8A84;border-radius:8px;cursor:pointer;text-align:start}
+.dd-btn:hover{background:var(--hover)}
+.dd-lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-car{width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);rotate:45deg;translate:0 -2px;flex:none}
+.dd-btn[aria-expanded=true] .dd-car{rotate:225deg;translate:0 2px}
+.dd-menu{position:absolute;z-index:30;inset-inline-start:0;top:calc(100% + 6px);min-width:100%;max-height:280px;overflow:auto;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.dd-menu li{padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.dd-menu li:hover{background:var(--hover)}
+.dd-menu li.on{background:var(--acc);color:#0A0A0A;font-weight:700}
+.pager .dd-menu{top:auto;bottom:calc(100% + 6px)}
+.toolbar .dd{min-width:170px}
+
+/* ---- pager ---- */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.pager .pg-nav,.pager .pg-size{display:flex;align-items:center;gap:10px}
+.pager .dd{min-width:84px}
+.panel+.pager,.bans+.pager{border:1px solid var(--line);border-radius:var(--r);margin-top:12px;background:var(--card)}
+.secs{display:flex;gap:6px;flex-wrap:wrap}
+.badge.sec-boost{background:var(--acc);color:#0A0A0A}
+.badge.sec-items{background:var(--ok-bg);color:var(--ok)}
+.badge.sec-topups{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+
+.nav .n:empty{display:none}

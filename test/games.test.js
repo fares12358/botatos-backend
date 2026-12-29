@@ -45,7 +45,7 @@ test('removing a game takes effect at the next session check', async () => {
 test('legacy slug not in the catalog keeps working on old accounts but cannot be newly added', async () => {
   const c = setup({ GAMES_CATALOG_PATH: catalogFile(SEED) });
   const { adm, id } = await makeUser(c, { games: ['lol'] });
-  await c.store.updateUser(id, { games: ['lol', 'robrun'] });
+  await c.store.updateUser(id, { games: ['lol', 'robrun'] }, { perms: '' }); // an old account: no perms yet
   const r = await login(c).expect(200);
   assert.deepEqual(r.body.profile.games, ['lol', 'robrun']); assert.deepEqual(r.body.profile.gameIds, [17]);
   const u = (await adm.get('/admin/api/users')).body.users[0];
@@ -78,6 +78,7 @@ test('bulk import', async () => {
   const r = await adm.post('/admin/api/games/import').set(H).send({ games: [
     { id: 1, name: 'One' }, { id: 2, name: 'Two', slug: 'two' }, { id: 3, name: 'Dup id', slug: 'dup' }, { id: 1, name: 'Clash', slug: 'clash' }, { id: 'z', name: 'bad' }, { id: 2, name: 'Two renamed', slug: 'two' },
   ] }).expect(200);
-  assert.equal(r.body.added, 3); assert.equal(r.body.updated, 1); assert.equal(r.body.skipped.length, 2);
+  // an id that is already known keeps its name/slug and only gains labels, so the clashing id 1 counts as an update now
+  assert.equal(r.body.added, 3); assert.equal(r.body.updated, 2); assert.equal(r.body.skipped.length, 1);
   await adm.post('/admin/api/games/import').set(H).send({ games: [] }).expect(400);
 });

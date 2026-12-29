@@ -6,7 +6,7 @@ const { getConfig } = require('../src/config');
 
 function setup(over = {}) {
   const config = getConfig({
-    MONGODB_URI: 'x', JWT_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@test.io', ADMIN_PASSWORD: 'AdminPass123', INTEGRITY_MODE: 'off',
+    MONGODB_URI: 'x', JWT_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@test.io', ADMIN_PASSWORD: 'AdminPass123', INTEGRITY_MODE: 'off', GAMES_SECTIONS_PATH: '/nonexistent/none.json',
     ...over,
   });
   const store = createMemoryStore();

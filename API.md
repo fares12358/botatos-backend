@@ -142,3 +142,15 @@ Per account and per kind of listing: `autoPricing: { items, accounts, currency, 
 ## Admin edits and the extension session (0.9.1)
 
 Saving the dashboard form sends the whole form. Email or store name only count when they really change. A real change drops the seat but keeps the resume key, so the extension signs in again by itself (the store is checked again by /resume). Disabling the account, a new password, a ban and a force logout still end silent sign-in.
+
+## Permissions (v0.10.0)
+
+Three independent sections: `boost`, `items`, `topups`. Login, session, refresh and resume answers carry
+`profile.permissions = { boost|items|topups: { enabled, allGames, gameIds:[N], games:[{id,slug,name,alias}] } }`.
+- A section with `enabled:false` must not appear in the extension, must not open by route, and must not render. Disabled `boost` also stops the bot.
+- Old fields stay: `games`, `gameIds`, `gamesDetail` equal the Boost values (empty when Boost is off). `autoPricing.items` / `autoPricing.topups` equal `permissions.items.enabled` / `permissions.topups.enabled`.
+- `allGames:true` marks an account still on old-style permissions (Items/Top-ups enabled only where auto pricing was allowed, all games of that section).
+- `POST /api/auth/notify/offer` answers 403 `PERMISSION_DENIED` (`section:"boost"`) when Boost is off.
+- Game catalog entries carry `sections` (subset of boost, items, topups); Items/Top-ups lists are merged from `games-sections.json`.
+
+Admin: `permissions:{boost:{enabled,games:[slug]},...}` on `POST /admin/api/users` and `PATCH /admin/api/users/:id`; `PATCH /admin/api/account {currentPassword, email?, newPassword?}` (signs out other admin sessions).

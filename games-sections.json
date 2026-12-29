@@ -1,0 +1,1258 @@
+{
+ "items": [
+  {
+   "id": 0,
+   "name": "World of Warcraft"
+  },
+  {
+   "id": 2,
+   "name": "Path of Exile"
+  },
+  {
+   "id": 3,
+   "name": "Elder Scrolls Online"
+  },
+  {
+   "id": 4,
+   "name": "EVE Online"
+  },
+  {
+   "id": 9,
+   "name": "RuneScape 3"
+  },
+  {
+   "id": 10,
+   "name": "OSRS"
+  },
+  {
+   "id": 11,
+   "name": "Warframe"
+  },
+  {
+   "id": 14,
+   "name": "World of Warcraft Mists of Pandaria"
+  },
+  {
+   "id": 16,
+   "name": "Fortnite"
+  },
+  {
+   "id": 17,
+   "name": "League of Legends"
+  },
+  {
+   "id": 18,
+   "name": "Clash of Clans"
+  },
+  {
+   "id": 19,
+   "name": "Escape from Tarkov"
+  },
+  {
+   "id": 20,
+   "name": "Counter-Strike 2"
+  },
+  {
+   "id": 22,
+   "name": "Fallout 76"
+  },
+  {
+   "id": 34,
+   "name": "ARK: Survival Ascended"
+  },
+  {
+   "id": 35,
+   "name": "Call of Duty"
+  },
+  {
+   "id": 37,
+   "name": "Rust"
+  },
+  {
+   "id": 41,
+   "name": "Albion Online"
+  },
+  {
+   "id": 42,
+   "name": "Steam"
+  },
+  {
+   "id": 43,
+   "name": "Dota 2"
+  },
+  {
+   "id": 44,
+   "name": "Destiny 2"
+  },
+  {
+   "id": 50,
+   "name": "Lost Ark"
+  },
+  {
+   "id": 51,
+   "name": "Guild Wars 2"
+  },
+  {
+   "id": 57,
+   "name": "Pokemon Go"
+  },
+  {
+   "id": 61,
+   "name": "Minecraft"
+  },
+  {
+   "id": 70,
+   "name": "Roblox"
+  },
+  {
+   "id": 92,
+   "name": "WoW Classic"
+  },
+  {
+   "id": 95,
+   "name": "Diablo 2: Resurrected"
+  },
+  {
+   "id": 99,
+   "name": "Growtopia"
+  },
+  {
+   "id": 111,
+   "name": "Elden Ring"
+  },
+  {
+   "id": 113,
+   "name": "Team Fortress 2"
+  },
+  {
+   "id": 128,
+   "name": "Dark and Darker"
+  },
+  {
+   "id": 132,
+   "name": "Diablo 4"
+  },
+  {
+   "id": 139,
+   "name": "Hay Day"
+  },
+  {
+   "id": 141,
+   "name": "Star Citizen"
+  },
+  {
+   "id": 142,
+   "name": "EA Sports FC"
+  },
+  {
+   "id": 150,
+   "name": "Animal Crossing: New Horizons"
+  },
+  {
+   "id": 199,
+   "name": "Pet Simulator 99"
+  },
+  {
+   "id": 200,
+   "name": "Anime Defenders"
+  },
+  {
+   "id": 201,
+   "name": "Adopt Me"
+  },
+  {
+   "id": 202,
+   "name": "Blox Fruits"
+  },
+  {
+   "id": 203,
+   "name": "Blade Ball"
+  },
+  {
+   "id": 204,
+   "name": "Murder Mystery 2"
+  },
+  {
+   "id": 206,
+   "name": "Roblox Limiteds"
+  },
+  {
+   "id": 207,
+   "name": "Roblox Rivals"
+  },
+  {
+   "id": 212,
+   "name": "Anime Vanguards"
+  },
+  {
+   "id": 213,
+   "name": "Pets Go"
+  },
+  {
+   "id": 215,
+   "name": "Monopoly Go"
+  },
+  {
+   "id": 217,
+   "name": "Discord"
+  },
+  {
+   "id": 218,
+   "name": "Toilet Tower Defense"
+  },
+  {
+   "id": 219,
+   "name": "Fisch"
+  },
+  {
+   "id": 220,
+   "name": "Path of Exile 2"
+  },
+  {
+   "id": 223,
+   "name": "King Legacy"
+  },
+  {
+   "id": 224,
+   "name": "Tips Jar"
+  },
+  {
+   "id": 226,
+   "name": "Pokemon TCG Pocket"
+  },
+  {
+   "id": 229,
+   "name": "Anime Adventures"
+  },
+  {
+   "id": 230,
+   "name": "Blue Lock: Rivals"
+  },
+  {
+   "id": 231,
+   "name": "Jujutsu Infinite"
+  },
+  {
+   "id": 233,
+   "name": "Delta Force"
+  },
+  {
+   "id": 235,
+   "name": "Twitch Drops"
+  },
+  {
+   "id": 236,
+   "name": "Jailbreak"
+  },
+  {
+   "id": 238,
+   "name": "Bubble Gum Simulator INFINITY"
+  },
+  {
+   "id": 243,
+   "name": "Grow a Garden"
+  },
+  {
+   "id": 256,
+   "name": "Anime Last Stand"
+  },
+  {
+   "id": 257,
+   "name": "Dune: Awakening"
+  },
+  {
+   "id": 259,
+   "name": "Steal a Brainrot"
+  },
+  {
+   "id": 261,
+   "name": "All Star Tower Defense X"
+  },
+  {
+   "id": 263,
+   "name": "Ink Game"
+  },
+  {
+   "id": 267,
+   "name": "TYPE://SOUL"
+  },
+  {
+   "id": 268,
+   "name": "Garden Tower Defense"
+  },
+  {
+   "id": 277,
+   "name": "Borderlands 4"
+  },
+  {
+   "id": 278,
+   "name": "DonutSMP"
+  },
+  {
+   "id": 280,
+   "name": "Creatures of Sonaria"
+  },
+  {
+   "id": 284,
+   "name": "Build a Zoo"
+  },
+  {
+   "id": 285,
+   "name": "Plants vs Brainrots"
+  },
+  {
+   "id": 288,
+   "name": "Anime Eternal"
+  },
+  {
+   "id": 318,
+   "name": "Fish It!"
+  },
+  {
+   "id": 319,
+   "name": "Arc Raiders"
+  },
+  {
+   "id": 324,
+   "name": "Grand Piece Online"
+  },
+  {
+   "id": 328,
+   "name": "Pokemon Legends: Z-A"
+  },
+  {
+   "id": 329,
+   "name": "The Forge"
+  },
+  {
+   "id": 333,
+   "name": "Volleyball Legends"
+  },
+  {
+   "id": 335,
+   "name": "Metin2"
+  },
+  {
+   "id": 337,
+   "name": "Universal Tower Defense"
+  },
+  {
+   "id": 338,
+   "name": "Knight Online"
+  },
+  {
+   "id": 345,
+   "name": "Attack on Titan Revolution"
+  },
+  {
+   "id": 346,
+   "name": "Murderers VS Sheriffs DUELS"
+  },
+  {
+   "id": 347,
+   "name": "Bee Swarm Simulator"
+  },
+  {
+   "id": 348,
+   "name": "Anime Fighting Simulator: Endless"
+  },
+  {
+   "id": 349,
+   "name": "Hypershot"
+  },
+  {
+   "id": 350,
+   "name": "Tap Simulator REBORN"
+  },
+  {
+   "id": 351,
+   "name": "Escape Tsunami For Brainrots"
+  },
+  {
+   "id": 352,
+   "name": "Da Hood"
+  },
+  {
+   "id": 355,
+   "name": "Devil Hunter"
+  },
+  {
+   "id": 356,
+   "name": "Baddies"
+  },
+  {
+   "id": 359,
+   "name": "Break a Lucky Block"
+  },
+  {
+   "id": 366,
+   "name": "SpongeBob Tower Defense"
+  },
+  {
+   "id": 367,
+   "name": "Catch And Tame"
+  },
+  {
+   "id": 370,
+   "name": "Spin a Baddie"
+  },
+  {
+   "id": 372,
+   "name": "Survive Lava for Brainrots"
+  },
+  {
+   "id": 373,
+   "name": "Case Paradise"
+  },
+  {
+   "id": 375,
+   "name": "Abyss"
+  },
+  {
+   "id": 376,
+   "name": "Knockout"
+  },
+  {
+   "id": 380,
+   "name": "Sailor Piece"
+  },
+  {
+   "id": 381,
+   "name": "Bizarre Lineage"
+  },
+  {
+   "id": 386,
+   "name": "Bloodlines"
+  },
+  {
+   "id": 388,
+   "name": "War Tycoon"
+  },
+  {
+   "id": 389,
+   "name": "Swing Obby for Brainrots"
+  },
+  {
+   "id": 391,
+   "name": "Flee the Facility"
+  },
+  {
+   "id": 392,
+   "name": "BloxStrike"
+  },
+  {
+   "id": 393,
+   "name": "Re:Rangers X"
+  },
+  {
+   "id": 394,
+   "name": "Be a Lucky Block"
+  },
+  {
+   "id": 396,
+   "name": "KAIZEN"
+  },
+  {
+   "id": 397,
+   "name": "Sol's RNG"
+  },
+  {
+   "id": 399,
+   "name": "bridger: Western"
+  },
+  {
+   "id": 404,
+   "name": "Anime Card Clash"
+  },
+  {
+   "id": 405,
+   "name": "Summon Heroes"
+  },
+  {
+   "id": 406,
+   "name": "A Universal Time"
+  },
+  {
+   "id": 407,
+   "name": "Sorcerer Tower Defense"
+  },
+  {
+   "id": 408,
+   "name": "Kick a Lucky Block"
+  },
+  {
+   "id": 409,
+   "name": "Slime RNG"
+  },
+  {
+   "id": 415,
+   "name": "Anime Apocalypse"
+  },
+  {
+   "id": 416,
+   "name": "Noob Tower Defense"
+  },
+  {
+   "id": 417,
+   "name": "Anime Warriors 3"
+  },
+  {
+   "id": 419,
+   "name": "Wizard Alchemy"
+  },
+  {
+   "id": 420,
+   "name": "Sniper Arena"
+  },
+  {
+   "id": 421,
+   "name": "Mini War"
+  },
+  {
+   "id": 422,
+   "name": "HugoSMP"
+  },
+  {
+   "id": 427,
+   "name": "Build a Ring Farm"
+  },
+  {
+   "id": 428,
+   "name": "Broken Blade"
+  },
+  {
+   "id": 429,
+   "name": "+1 Speed Keyboard Escape"
+  },
+  {
+   "id": 430,
+   "name": "Grow a Garden 2"
+  },
+  {
+   "id": 431,
+   "name": "Anime Astral Simulator"
+  },
+  {
+   "id": 432,
+   "name": "VV: Ultimatum"
+  },
+  {
+   "id": 433,
+   "name": "Anime Squadron"
+  },
+  {
+   "id": 434,
+   "name": "Evomon"
+  },
+  {
+   "id": 436,
+   "name": "Storage Hunters"
+  },
+  {
+   "id": 437,
+   "name": "Spin a Soccer Card"
+  },
+  {
+   "id": 438,
+   "name": "Gakuran"
+  },
+  {
+   "id": 440,
+   "name": "Anime Expeditions"
+  },
+  {
+   "id": 442,
+   "name": "Mistfall Hunter"
+  },
+  {
+   "id": 443,
+   "name": "Mine a Mountain"
+  },
+  {
+   "id": 444,
+   "name": "Haze Seas"
+  },
+  {
+   "id": 445,
+   "name": "RNG Heroes"
+  },
+  {
+   "id": 446,
+   "name": "Anime Card Farm"
+  },
+  {
+   "id": 447,
+   "name": "Shindo Life"
+  },
+  {
+   "id": 448,
+   "name": "Drag Drive Simulator"
+  },
+  {
+   "id": 449,
+   "name": "Capybaras vs Plants"
+  },
+  {
+   "id": 450,
+   "name": "San Diego Border Roleplay"
+  },
+  {
+   "id": 451,
+   "name": "Roll Anime to Fight"
+  },
+  {
+   "id": 452,
+   "name": "Steal an Egg"
+  },
+  {
+   "id": 453,
+   "name": "Anime Origins"
+  },
+  {
+   "id": 454,
+   "name": "Bedwars"
+  },
+  {
+   "id": 455,
+   "name": "Deepwoken"
+  },
+  {
+   "id": 456,
+   "name": "Fight in a School"
+  },
+  {
+   "id": 457,
+   "name": "Knife Duels"
+  },
+  {
+   "id": 458,
+   "name": "Iron Soul: Dungeon"
+  },
+  {
+   "id": 459,
+   "name": "Murder Duels"
+  },
+  {
+   "id": 460,
+   "name": "Greedy Growers"
+  },
+  {
+   "id": 461,
+   "name": "Tower Defense Simulator"
+  },
+  {
+   "id": 462,
+   "name": "Muscle Legends"
+  },
+  {
+   "id": 465,
+   "name": "Fish an Anime RNG"
+  },
+  {
+   "id": 468,
+   "name": "Jujutsu: Zero"
+  },
+  {
+   "id": 469,
+   "name": "Grand Blue"
+  },
+  {
+   "id": 471,
+   "name": "Dungeon Lootr"
+  },
+  {
+   "id": 472,
+   "name": "Idle Mafia Game"
+  },
+  {
+   "id": 475,
+   "name": "Peroxide"
+  },
+  {
+   "id": 476,
+   "name": "Anime Dice"
+  },
+  {
+   "id": 477,
+   "name": "The Veil"
+  },
+  {
+   "id": 478,
+   "name": "Aniimo"
+  },
+  {
+   "id": 479,
+   "name": "World of Warcraft Forever"
+  },
+  {
+   "id": 480,
+   "name": "Legacy Piece"
+  },
+  {
+   "id": 481,
+   "name": "Ride A Pet"
+  },
+  {
+   "id": 482,
+   "name": "Slayers 2"
+  },
+  {
+   "id": 483,
+   "name": "Slop Tower Defense"
+  },
+  {
+   "id": 484,
+   "name": "Lumber Tycoon 2"
+  },
+  {
+   "id": 487,
+   "name": "InPvP"
+  },
+  {
+   "id": 488,
+   "name": "Anarchia SMP"
+  },
+  {
+   "id": 489,
+   "name": "Rapy SMP"
+  },
+  {
+   "id": 490,
+   "name": "Roll a Fisherman"
+  },
+  {
+   "id": 491,
+   "name": "DOORS"
+  },
+  {
+   "id": 492,
+   "name": "Ball VS Ball"
+  },
+  {
+   "id": 493,
+   "name": "Chicken SMP"
+  },
+  {
+   "id": 494,
+   "name": "Anime Zero"
+  },
+  {
+   "id": 495,
+   "name": "Street Life Remastered"
+  },
+  {
+   "id": 496,
+   "name": "Cloverlines"
+  },
+  {
+   "id": 497,
+   "name": "Huss Valley"
+  },
+  {
+   "id": 498,
+   "name": "My Anime Mine"
+  },
+  {
+   "id": 499,
+   "name": "Break and Steal an Egg"
+  },
+  {
+   "id": 501,
+   "name": "Deep Fishing"
+  },
+  {
+   "id": 502,
+   "name": "Defeat Anime RNG"
+  },
+  {
+   "id": 503,
+   "name": "Pixel Lineage"
+  },
+  {
+   "id": 504,
+   "name": "Cameraman Tower Defense"
+  },
+  {
+   "id": 505,
+   "name": "Evade"
+  },
+  {
+   "id": 506,
+   "name": "Dhub Hunting"
+  },
+  {
+   "id": 507,
+   "name": "Clover RPG"
+  },
+  {
+   "id": 509,
+   "name": "Kukirin Life"
+  },
+  {
+   "id": 510,
+   "name": "Anime Dimensions Simulator"
+  },
+  {
+   "id": 511,
+   "name": "Basketball Legends"
+  },
+  {
+   "id": 514,
+   "name": "Throw Food For Animals"
+  },
+  {
+   "id": 515,
+   "name": "ROB RUN"
+  },
+  {
+   "id": 516,
+   "name": "Urban Reload"
+  },
+  {
+   "id": 517,
+   "name": "Junk Mechanics"
+  },
+  {
+   "id": 519,
+   "name": "Net a Fish"
+  },
+  {
+   "id": 536,
+   "name": "STAND OUT"
+  },
+  {
+   "id": 538,
+   "name": "Dream Car Collection"
+  },
+  {
+   "id": 539,
+   "name": "Anime Crusaders X"
+  },
+  {
+   "id": 540,
+   "name": "Vox Seas"
+  },
+  {
+   "id": 542,
+   "name": "Throw a Seed"
+  },
+  {
+   "id": 543,
+   "name": "Beyond Nen"
+  },
+  {
+   "id": 544,
+   "name": "Dragon Soul RPG"
+  },
+  {
+   "id": 545,
+   "name": "Anime Champions X"
+  },
+  {
+   "id": 546,
+   "name": "Steal an Anime Pack"
+  },
+  {
+   "id": 551,
+   "name": "Snipe For Animals"
+  },
+  {
+   "id": 552,
+   "name": "Anime Pixel Legends"
+  },
+  {
+   "id": 553,
+   "name": "Throw An Egg Into Space"
+  },
+  {
+   "id": 554,
+   "name": "Super Power Training Simulator"
+  },
+  {
+   "id": 555,
+   "name": "Operation Z-Day"
+  },
+  {
+   "id": 557,
+   "name": "Chop a Tree and Grow an Egg"
+  },
+  {
+   "id": 558,
+   "name": "Link Start"
+  },
+  {
+   "id": 559,
+   "name": "Sakura Stand"
+  },
+  {
+   "id": 560,
+   "name": "Soulframe"
+  },
+  {
+   "id": 564,
+   "name": "Shinobi Origins"
+  },
+  {
+   "id": 565,
+   "name": "Reverse Tower Defense"
+  },
+  {
+   "id": 566,
+   "name": "Build an AI"
+  },
+  {
+   "id": 567,
+   "name": "Ascendia Online"
+  },
+  {
+   "id": 568,
+   "name": "Native Southerner"
+  }
+ ],
+ "topups": [
+  {
+   "id": 0,
+   "name": "World of Warcraft"
+  },
+  {
+   "id": 1,
+   "name": "Rocket League"
+  },
+  {
+   "id": 3,
+   "name": "Elder Scrolls Online"
+  },
+  {
+   "id": 16,
+   "name": "Fortnite"
+  },
+  {
+   "id": 17,
+   "name": "League of Legends"
+  },
+  {
+   "id": 18,
+   "name": "Clash of Clans"
+  },
+  {
+   "id": 21,
+   "name": "PUBG Mobile"
+  },
+  {
+   "id": 27,
+   "name": "Overwatch"
+  },
+  {
+   "id": 32,
+   "name": "Valorant"
+  },
+  {
+   "id": 33,
+   "name": "Apex Legends"
+  },
+  {
+   "id": 35,
+   "name": "Call of Duty"
+  },
+  {
+   "id": 37,
+   "name": "Rust"
+  },
+  {
+   "id": 39,
+   "name": "Genshin Impact"
+  },
+  {
+   "id": 44,
+   "name": "Destiny 2"
+  },
+  {
+   "id": 45,
+   "name": "PlayerUnknown's Battlegrounds"
+  },
+  {
+   "id": 46,
+   "name": "Garena Free Fire"
+  },
+  {
+   "id": 47,
+   "name": "Dead By Daylight"
+  },
+  {
+   "id": 48,
+   "name": "Rainbow Six Siege X"
+  },
+  {
+   "id": 52,
+   "name": "Clash Royale"
+  },
+  {
+   "id": 53,
+   "name": "League of Legends: Wild Rift"
+  },
+  {
+   "id": 55,
+   "name": "Mobile Legends"
+  },
+  {
+   "id": 56,
+   "name": "Brawl Stars"
+  },
+  {
+   "id": 57,
+   "name": "Pokemon Go"
+  },
+  {
+   "id": 59,
+   "name": "Call of Duty Mobile"
+  },
+  {
+   "id": 61,
+   "name": "Minecraft"
+  },
+  {
+   "id": 70,
+   "name": "Roblox"
+  },
+  {
+   "id": 77,
+   "name": "8 Ball Pool"
+  },
+  {
+   "id": 82,
+   "name": "Sea of Thieves"
+  },
+  {
+   "id": 99,
+   "name": "Growtopia"
+  },
+  {
+   "id": 103,
+   "name": "Xbox"
+  },
+  {
+   "id": 104,
+   "name": "PlayStation"
+  },
+  {
+   "id": 137,
+   "name": "Honkai: Star Rail"
+  },
+  {
+   "id": 142,
+   "name": "EA Sports FC"
+  },
+  {
+   "id": 173,
+   "name": "Identity V"
+  },
+  {
+   "id": 183,
+   "name": "eFootball 2027"
+  },
+  {
+   "id": 190,
+   "name": "Wuthering Waves"
+  },
+  {
+   "id": 194,
+   "name": "Zenless Zone Zero"
+  },
+  {
+   "id": 208,
+   "name": "Whiteout Survival"
+  },
+  {
+   "id": 220,
+   "name": "Path of Exile 2"
+  },
+  {
+   "id": 226,
+   "name": "Pokemon TCG Pocket"
+  },
+  {
+   "id": 227,
+   "name": "Marvel Rivals"
+  },
+  {
+   "id": 233,
+   "name": "Delta Force"
+  },
+  {
+   "id": 242,
+   "name": "Nintendo"
+  },
+  {
+   "id": 249,
+   "name": "Honor of Kings"
+  },
+  {
+   "id": 252,
+   "name": "Spotify"
+  },
+  {
+   "id": 253,
+   "name": "Crunchyroll"
+  },
+  {
+   "id": 254,
+   "name": "TikTok"
+  },
+  {
+   "id": 265,
+   "name": "99 Nights in the Forest"
+  },
+  {
+   "id": 269,
+   "name": "Amazon"
+  },
+  {
+   "id": 270,
+   "name": "EA Play"
+  },
+  {
+   "id": 271,
+   "name": "Blood Strike"
+  },
+  {
+   "id": 272,
+   "name": "ZEPETO"
+  },
+  {
+   "id": 273,
+   "name": "Poppo Live"
+  },
+  {
+   "id": 274,
+   "name": "Super Sus"
+  },
+  {
+   "id": 281,
+   "name": "Bigo Live"
+  },
+  {
+   "id": 315,
+   "name": "Miliastra Wonderland"
+  },
+  {
+   "id": 321,
+   "name": "Arena Breakout"
+  },
+  {
+   "id": 323,
+   "name": "Where Winds Meet"
+  },
+  {
+   "id": 334,
+   "name": "Zula"
+  },
+  {
+   "id": 335,
+   "name": "Metin2"
+  },
+  {
+   "id": 343,
+   "name": "WolfTeam"
+  },
+  {
+   "id": 357,
+   "name": "Point Blank"
+  },
+  {
+   "id": 358,
+   "name": "Arknights: Endfield"
+  },
+  {
+   "id": 362,
+   "name": "Silkroad Online Türkiye"
+  },
+  {
+   "id": 378,
+   "name": "Yalla Ludo"
+  },
+  {
+   "id": 382,
+   "name": "BGMI"
+  },
+  {
+   "id": 384,
+   "name": "Sniper Duels"
+  },
+  {
+   "id": 385,
+   "name": "ChatGPT"
+  },
+  {
+   "id": 390,
+   "name": "The Seven Deadly Sins Origin"
+  },
+  {
+   "id": 392,
+   "name": "BloxStrike"
+  },
+  {
+   "id": 398,
+   "name": "Bite by Night"
+  },
+  {
+   "id": 400,
+   "name": "Neverness to Everness"
+  },
+  {
+   "id": 414,
+   "name": "Forza Horizon 6"
+  },
+  {
+   "id": 466,
+   "name": "Run a Restaurant"
+  },
+  {
+   "id": 485,
+   "name": "Command An Army"
+  },
+  {
+   "id": 486,
+   "name": "ABA"
+  },
+  {
+   "id": 507,
+   "name": "Clover RPG"
+  },
+  {
+   "id": 513,
+   "name": "Practical Basketball"
+  },
+  {
+   "id": 518,
+   "name": "Monster Hunter Outlanders"
+  },
+  {
+   "id": 541,
+   "name": "Azur Promilia"
+  },
+  {
+   "id": 549,
+   "name": "Petit Planet"
+  },
+  {
+   "id": 550,
+   "name": "Telegram"
+  },
+  {
+   "id": 556,
+   "name": "Silver Palace"
+  },
+  {
+   "id": 561,
+   "name": "Once Human"
+  },
+  {
+   "id": 562,
+   "name": "Last Z: Survival Shooter"
+  },
+  {
+   "id": 563,
+   "name": "Sword x Staff"
+  }
+ ]
+}
