@@ -142,3 +142,8 @@ Per account and per kind of listing: `autoPricing: { items, accounts, currency, 
 ## Admin edits and the extension session (0.9.1)
 
 Saving the dashboard form sends the whole form. Email or store name only count when they really change. A real change drops the seat but keeps the resume key, so the extension signs in again by itself (the store is checked again by /resume). Disabling the account, a new password, a ban and a force logout still end silent sign-in.
+
+## POST /api/auth/password   (Authorization: Bearer accessToken)
+Change the password while logged in. Body `{ currentPassword, newPassword }` (new: 8-72 chars). 200 `{ ok:true, message }`.
+This device stays signed in (seat, tokens and resume key are kept; other devices cannot be signed in at the same time anyway). A pending forgot-password code is dropped.
+Errors: 400 `INVALID_INPUT` (no current password, new password not 8-72 chars) | `SAME_PASSWORD`, 401 (no or bad token, `SESSION_REPLACED`), 403 `WRONG_PASSWORD` | the usual account problems (`ACCOUNT_DISABLED`, `SUBSCRIPTION_EXPIRED`, ...), 429 `RATE_LIMITED` (30 per IP and 8 wrong tries per account in 15 minutes).

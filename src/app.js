@@ -424,6 +424,22 @@ function createApp({ store, mailer, config, telegram, discord }) {
     res.json({ ok: true, message: 'Password updated. Log in with the new password.' });
   }));
 
+  // Change the password while logged in: the current password is checked, this device stays signed in (the seat, tokens and resume key are kept).
+  // Wrong current passwords are counted per account (8 per 15 minutes), on top of the per-IP limit.
+  ext.post('/password', limit('pw-ip', 30, 15 * MIN, byIp), wrap(async (req, res) => {
+    const { user } = await extAuth(req);
+    const pr = problem(user); if (pr) throw pr;
+    const b = req.body || {};
+    if (typeof b.currentPassword !== 'string' || !b.currentPassword) throw new HttpError(400, 'INVALID_INPUT', 'Type your current password.');
+    const newPassword = checkPassword(b.newPassword, 'newPassword');
+    if ((await store.rateHit('pw-user:' + user.id, 15 * MIN)) > 8) throw new HttpError(429, 'RATE_LIMITED', 'Too many attempts. Try again later.');
+    if (!(await bcrypt.compare(b.currentPassword, user.passwordHash))) throw new HttpError(403, 'WRONG_PASSWORD', 'The current password is not right.');
+    if (newPassword === b.currentPassword) throw new HttpError(400, 'SAME_PASSWORD', 'The new password must be different from the current one.');
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    await store.updateUser(user.id, { passwordHash, passwordChangedAt: new Date() }, { reset: '' });
+    res.json({ ok: true, message: 'Password changed.' });
+  }));
+
   // Offer notice: the extension sends the details of an offer it really sent; the server forwards it to THIS account's chat
   // through the one shared bot. A Telegram problem never touches the session.
   ext.post('/notify/offer', limit('notify-ip', 120, 15 * MIN, byIp), wrap(async (req, res) => {
