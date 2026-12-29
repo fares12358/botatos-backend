@@ -156,3 +156,7 @@ Three independent sections: `boost`, `items`, `topups`. Login, session, refresh 
 Item importer (not a game section): `permissions.importer = { enabled:false (default), perDay:100 (1 to 1000, whole number), gameIds:[N], games:[{id,slug,name,alias}] }` in the profile (games empty when off; enabled with no games = no games allowed); a missing key means off. Allowed games are those labelled `importer` in the catalog: Roblox 70, Arc Raiders 319, Murder Mystery 2 204, Blox Fruits 202, ROB RUN 515, Roblox Rivals 207, Adopt Me 201, Steal an Egg 452. Admin sends `permissions.importer.games:[slug]`. Edited with `permissions.importer` on the admin routes; bad values answer 400.
 
 Admin: `permissions:{boost:{enabled,games:[slug]},...}` on `POST /admin/api/users` and `PATCH /admin/api/users/:id`; `PATCH /admin/api/account {currentPassword, email?, newPassword?}` (signs out other admin sessions).
+## POST /api/auth/password   (Authorization: Bearer accessToken)
+Change the password while logged in. Body `{ currentPassword, newPassword }` (new: 8-72 chars). 200 `{ ok:true, message }`.
+This device stays signed in (seat, tokens and resume key are kept; other devices cannot be signed in at the same time anyway). A pending forgot-password code is dropped.
+Errors: 400 `INVALID_INPUT` (no current password, new password not 8-72 chars) | `SAME_PASSWORD`, 401 (no or bad token, `SESSION_REPLACED`), 403 `WRONG_PASSWORD` | the usual account problems (`ACCOUNT_DISABLED`, `SUBSCRIPTION_EXPIRED`, ...), 429 `RATE_LIMITED` (30 per IP and 8 wrong tries per account in 15 minutes).
