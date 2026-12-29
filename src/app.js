@@ -9,7 +9,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { buildCatalog, normEntry, seedFile, sectionsFile, SLUG_RE, SECTIONS } = require('./games');
+const { buildCatalog, normEntry, seedFile, sectionsFile, SLUG_RE, SECTIONS, LABELS } = require('./games');
 const { HEX64, VERSION, bundleHash, cleanFiles, diffFiles } = require('./integrity');
 
 const MIN = 60 * 1000;
@@ -106,7 +106,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
   // Items / Top-ups on only where auto pricing was allowed, for every game of that section (games not stored = "all", allGames=true).
   const sectionSlugs = (cat, sec) => cat.list.filter((g) => (g.sections || ['boost']).includes(sec)).map((g) => g.slug);
   // Item importer: not a game section, just on/off and a daily number (default off, 100 a day).
-  const importerOf = (u) => { const r = u && u.perms && u.perms.importer; return { enabled: !!r && r.enabled === true, perDay: r && Number.isInteger(r.perDay) && r.perDay >= 1 && r.perDay <= 1000 ? r.perDay : 100 }; };
+  const importerOf = (u) => { const r = u && u.perms && u.perms.importer; return { enabled: !!r && r.enabled === true, games: r && Array.isArray(r.games) ? [...r.games] : [], perDay: r && Number.isInteger(r.perDay) && r.perDay >= 1 && r.perDay <= 1000 ? r.perDay : 100 }; };
   function permsOf(u, cat) {
     const ap = apFull(u), p = u && u.perms, out = {};
     for (const s of SECTIONS) {
@@ -118,7 +118,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     out.importer = importerOf(u);
     return out;
   }
-  const blankPerms = () => ({ importer: { enabled: false, perDay: 100 }, boost: { enabled: true, games: [], allGames: false }, items: { enabled: false, games: [], allGames: false }, topups: { enabled: false, games: [], allGames: false } });
+  const blankPerms = () => ({ importer: { enabled: false, perDay: 100, games: [] }, boost: { enabled: true, games: [], allGames: false }, items: { enabled: false, games: [], allGames: false }, topups: { enabled: false, games: [], allGames: false } });
   // v = {boost:{enabled?, games?}, ...}; cur = the resolved perms to start from. Games must exist AND carry that section's label (or be held already).
   function applyPerms(v, cur, cat) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) throw new HttpError(400, 'INVALID_INPUT', 'permissions must be an object like {boost:{enabled:true,games:[...]}}');
@@ -128,6 +128,12 @@ function createApp({ store, mailer, config, telegram, discord }) {
         const x = v[s]; if (!x || typeof x !== 'object' || Array.isArray(x)) throw new HttpError(400, 'INVALID_INPUT', 'permissions.importer must be an object');
         if (x.enabled !== undefined) { if (typeof x.enabled !== 'boolean') throw new HttpError(400, 'INVALID_INPUT', 'permissions.importer.enabled must be true or false'); out.importer.enabled = x.enabled; }
         if (x.perDay !== undefined) { if (!Number.isInteger(x.perDay) || x.perDay < 1 || x.perDay > 1000) throw new HttpError(400, 'INVALID_INPUT', 'permissions.importer.perDay must be a whole number from 1 to 1000'); out.importer.perDay = x.perDay; }
+        if (x.games !== undefined) {
+          if (!Array.isArray(x.games) || x.games.length > 1000) throw new HttpError(400, 'INVALID_INPUT', 'permissions.importer.games must be an array');
+          const had = new Set(cur.importer.games), list = [...new Set(x.games.map((g) => String(g).trim().toLowerCase()))];
+          for (const g of list) { const e = cat.bySlug.get(g); if (!had.has(g) && !(e && (e.sections || []).includes('importer'))) throw new HttpError(400, 'INVALID_INPUT', `game "${g}" is not supported by the importer`); }
+          out.importer.games = list;
+        }
         continue;
       }
       if (!SECTIONS.includes(s)) throw new HttpError(400, 'INVALID_INPUT', `unknown section: ${s}`);
@@ -144,7 +150,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
   }
   // the DB fields that follow from the perms (the old fields stay in step for older code)
   const permFields = (P, u) => ({
-    perms: { ...Object.fromEntries(SECTIONS.map((s) => [s, { enabled: P[s].enabled, games: P[s].games }])), importer: { enabled: P.importer.enabled, perDay: P.importer.perDay } },
+    perms: { ...Object.fromEntries(SECTIONS.map((s) => [s, { enabled: P[s].enabled, games: P[s].games }])), importer: { enabled: P.importer.enabled, perDay: P.importer.perDay, games: P.importer.games } },
     games: P.boost.games,
     autoPricing: { ...apFull(u), items: P.items.enabled, topups: P.topups.enabled },
   });
@@ -190,7 +196,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
     const detail = (slugs) => slugs.map((sl) => cat.bySlug.get(sl)).filter((g) => g && g.id != null).map((g) => ({ id: g.id, slug: g.slug, name: g.name, alias: g.alias || null }));
     const permissions = {};
     for (const s of SECTIONS) { const d = P[s].enabled ? detail(P[s].games) : []; permissions[s] = { enabled: P[s].enabled, allGames: P[s].allGames, gameIds: d.map((g) => g.id), games: d }; }
-    permissions.importer = { enabled: P.importer.enabled, perDay: P.importer.perDay };
+    { const d = P.importer.enabled ? detail(P.importer.games) : []; permissions.importer = { enabled: P.importer.enabled, perDay: P.importer.perDay, gameIds: d.map((g) => g.id), games: d }; }
     const bs = P.boost.enabled ? P.boost.games : [];
     return {
     email: u.email,
@@ -478,22 +484,6 @@ function createApp({ store, mailer, config, telegram, discord }) {
     const passwordHash = await bcrypt.hash(newPassword, 12);
     await ended(u, 'PASSWORD_RESET'); await store.updateUser(u.id, { passwordHash, passwordChangedAt: new Date() }, { reset: '', activeSession: '', resume: '' });
     res.json({ ok: true, message: 'Password updated. Log in with the new password.' });
-  }));
-
-  // Change the password while logged in: the current password is checked, this device stays signed in (the seat, tokens and resume key are kept).
-  // Wrong current passwords are counted per account (8 per 15 minutes), on top of the per-IP limit.
-  ext.post('/password', limit('pw-ip', 30, 15 * MIN, byIp), wrap(async (req, res) => {
-    const { user } = await extAuth(req);
-    const pr = problem(user); if (pr) throw pr;
-    const b = req.body || {};
-    if (typeof b.currentPassword !== 'string' || !b.currentPassword) throw new HttpError(400, 'INVALID_INPUT', 'Type your current password.');
-    const newPassword = checkPassword(b.newPassword, 'newPassword');
-    if ((await store.rateHit('pw-user:' + user.id, 15 * MIN)) > 8) throw new HttpError(429, 'RATE_LIMITED', 'Too many attempts. Try again later.');
-    if (!(await bcrypt.compare(b.currentPassword, user.passwordHash))) throw new HttpError(403, 'WRONG_PASSWORD', 'The current password is not right.');
-    if (newPassword === b.currentPassword) throw new HttpError(400, 'SAME_PASSWORD', 'The new password must be different from the current one.');
-    const passwordHash = await bcrypt.hash(newPassword, 12);
-    await store.updateUser(user.id, { passwordHash, passwordChangedAt: new Date() }, { reset: '' });
-    res.json({ ok: true, message: 'Password changed.' });
   }));
 
   // Offer notice: the extension sends the details of an offer it really sent; the server forwards it to THIS account's chat
@@ -789,7 +779,7 @@ function createApp({ store, mailer, config, telegram, discord }) {
       if (!e) { skipped.push({ entry: item, reason: 'invalid' }); continue; }
       // an id that is already in the catalog: keep its name and slug, only add the labels (import "Items" or "Top-ups" lists this way)
       const known = (await getCatalog()).byId.get(e.id);
-      if (known && known.slug !== e.slug) e = { ...known, sections: SECTIONS.filter((x) => known.sections.includes(x) || e.sections.includes(x)) };
+      if (known && known.slug !== e.slug) e = { ...known, sections: LABELS.filter((x) => known.sections.includes(x) || e.sections.includes(x)) };
       else if (known && known.slug === e.slug && !(item && item.sections)) e = { ...known };
       try { const r = await putGameChecked(e); if (r.updated) updated++; else added++; }
       catch (err) { if (err instanceof HttpError) skipped.push({ entry: e, reason: err.code }); else throw err; }

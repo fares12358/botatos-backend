@@ -317,3 +317,11 @@ tbody tr:hover td{background:var(--card2)}
 .badge.sec-topups{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
 
 .nav .n:empty{display:none}
+
+.perm-body .only{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;font-size:13px;color:var(--mut)}
+.perm-body .only input{width:auto;min-height:0}
+.badge.sec-importer{background:var(--soft);color:var(--warn);border:1px solid var(--line)}
+.perms{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.perm-body .chips.scroll{max-height:300px}
+
+.secrow{margin-top:6px}

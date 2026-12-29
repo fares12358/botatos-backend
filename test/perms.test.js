@@ -16,7 +16,7 @@ test('catalog labels: boost file + items/topups lists merged by game id', async 
   const g = (await adm.get('/admin/api/meta')).body.games; const by = (n) => g.find((x) => x.name === n);
   assert.deepEqual(by('League of Legends').sections, ['boost']);
   assert.deepEqual(by('Valorant').sections, ['boost', 'items']);
-  assert.deepEqual(by('Roblox').sections, ['items', 'topups']);
+  assert.deepEqual(by('Roblox').sections, ['items', 'topups', 'importer']); // id 70 is one of the importer's games
   assert.deepEqual(by('Genshin Impact').sections, ['topups']);
 });
 
@@ -90,16 +90,28 @@ test('admin account: change email and password, other sessions end, env is only 
 
 test('item importer permission: default off, validated, shown in profile and admin view', async () => {
   const c = S(); const { adm, id, res } = await makeUser(c, { games: ['lol'] });
-  assert.deepEqual(res.body.user.permissions.importer, { enabled: false, perDay: 100 });
-  assert.deepEqual((await login(c).expect(200)).body.profile.permissions.importer, { enabled: false, perDay: 100 });
+  assert.deepEqual(res.body.user.permissions.importer, { enabled: false, perDay: 100, games: [] });
+  assert.deepEqual((await login(c).expect(200)).body.profile.permissions.importer, { enabled: false, perDay: 100, gameIds: [], games: [] });
   for (const bad of [{ perDay: 0 }, { perDay: 1001 }, { perDay: 2.5 }, { perDay: '50' }, { enabled: 'yes' }]) await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { importer: bad } }).expect(400);
   const r = await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { importer: { enabled: true, perDay: 250 } } }).expect(200);
-  assert.deepEqual(r.body.user.permissions.importer, { enabled: true, perDay: 250 });
-  assert.deepEqual((await login(c).expect(200)).body.profile.permissions.importer, { enabled: true, perDay: 250 });
+  assert.deepEqual(r.body.user.permissions.importer, { enabled: true, perDay: 250, games: [] }); // enabled without games = no games
+  assert.deepEqual((await login(c).expect(200)).body.profile.permissions.importer, { enabled: true, perDay: 250, gameIds: [], games: [] });
   // other section edits keep it
   await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { boost: { enabled: false } } }).expect(200);
-  assert.deepEqual((await adm.get('/admin/api/users')).body.users[0].permissions.importer, { enabled: true, perDay: 250 });
+  assert.deepEqual((await adm.get('/admin/api/users')).body.users[0].permissions.importer, { enabled: true, perDay: 250, games: [] });
   // old accounts: off
   await c.store.updateUser(id, {}, { perms: '' });
   assert.equal((await adm.get('/admin/api/users')).body.users[0].permissions.importer.enabled, false);
+});
+
+test('importer allowed games: only importer-labelled games, returned with ids in the profile', async () => {
+  const c = S(); const { adm, id } = await makeUser(c, { games: ['lol'] });
+  await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { importer: { enabled: true, games: ['valorant'] } } }).expect(400); // not an importer game
+  await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { importer: { games: 'roblox' } } }).expect(400);
+  const r = await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { importer: { enabled: true, perDay: 40, games: ['roblox'] } } }).expect(200);
+  assert.deepEqual(r.body.user.permissions.importer, { enabled: true, perDay: 40, games: ['roblox'] });
+  const pi = (await login(c).expect(200)).body.profile.permissions.importer;
+  assert.equal(pi.enabled, true); assert.deepEqual(pi.gameIds, [70]); assert.equal(pi.games[0].slug, 'roblox');
+  await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { importer: { enabled: false } } }).expect(200);
+  assert.deepEqual((await login(c).expect(200)).body.profile.permissions.importer.gameIds, []); // off = no games returned
 });

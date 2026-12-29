@@ -3,6 +3,7 @@
   const DAY = 86400000;
   const T = {
     ar: {
+      onlySel: 'المحدد فقط',
       secImporter: 'مستورد العناصر', secImporterD: 'يستورد عناصر لألعاب Items التي يملكها الحساب', impPerDay: 'عدد العناصر في اليوم (1 إلى 1000)', vImp: 'اكتب رقماً صحيحاً من 1 إلى 1000',
       secBoost: 'Boost', secBoostD: 'يستخدم بوت البوست في الألعاب المسموحة فقط', secItems: 'Items', secItemsD: 'يشمل التسعير التلقائي للعناصر', secTopups: 'Top-ups', secTopupsD: 'يشمل التسعير التلقائي للشحن',
       permT: 'الصلاحيات', permHint: 'كل قسم مستقل: شغّله أو أوقفه، ثم اختر الألعاب المسموحة له. القسم المقفول لا يظهر للمستخدم في الإضافة.', legacyNote: 'هذا الحساب على نظام الصلاحيات القديم. عند الحفظ تُحفظ صلاحياته بالنظام الجديد كما تراها الآن.',
@@ -52,6 +53,7 @@
       relOk: 'تم تسجيل الإصدار', relSame: 'الإصدار مسجّل بنفس البصمة', relExists: 'هذا الإصدار مسجّل بملفات مختلفة. احذفه أولاً أو غيّر رقم الإصدار', relBadJson: 'JSON غير صالح', relEmptyT: 'لا توجد إصدارات مسجّلة', relEmptyS: 'سجّل أول إصدار رسمي قبل تفعيل الفحص.',
     },
     en: {
+      onlySel: 'Selected only',
       secImporter: 'Item importer', secImporterD: 'Imports items for the Items games the account already has', impPerDay: 'Items per day (1 to 1000)', vImp: 'Enter a whole number from 1 to 1000',
       secBoost: 'Boost', secBoostD: 'May use the Boost bot, for the allowed games only', secItems: 'Items', secItemsD: 'Includes item auto pricing', secTopups: 'Top-ups', secTopupsD: 'Includes top-up auto pricing',
       permT: 'Permissions', permHint: 'Each section is independent: turn it on or off, then pick its allowed games. A section that is off does not appear for the user in the extension.', legacyNote: 'This account still has old-style permissions. Saving stores them in the new format exactly as shown.',
@@ -197,7 +199,7 @@
   }
   function fillSecFilter() {
     const s = $('gcSec'); s.textContent = '';
-    [['', 'secAll'], ['boost', 'secBoost'], ['items', 'secItems'], ['topups', 'secTopups'], ['none', 'secNone']].forEach(([v, k]) => { const o = el('option', '', t(k)); o.value = v; s.append(o); });
+    [['', 'secAll'], ['boost', 'secBoost'], ['items', 'secItems'], ['topups', 'secTopups'], ['importer', 'secImporter'], ['none', 'secNone']].forEach(([v, k]) => { const o = el('option', '', t(k)); o.value = v; s.append(o); });
     s.value = S.gcSec; if (s.ddSync) s.ddSync();
   }
 
@@ -374,7 +376,18 @@
     if (u.games.length) {
       u.games.slice(0, 4).forEach((g) => gw.append(el('span', 'chip' + (u.unknownGames.includes(g) ? ' legacy' : ''), gameName(g))));
       if (u.games.length > 4) { const mo = el('span', 'chip more', '+' + nfmt(u.games.length - 4)); mo.title = u.games.map(gameName).join(', '); gw.append(mo); }
-    } else gw.append(el('span', 'mut', '—'));
+    } else gw.append(el('span', 'mut', u.permissions && u.permissions.boost.enabled ? '—' : ''));
+    if (u.permissions && !u.permissions.boost.enabled) gw.prepend(el('span', 'badge off', 'Boost ✕'));
+    // allowed games per section (Items, Top-ups, Importer): a badge with the number, the full list on hover
+    if (u.permissions) {
+      const sr = el('div', 'secs secrow');
+      [['items', 'secItems'], ['topups', 'secTopups'], ['importer', 'secImporter']].forEach(([k, tk]) => {
+        const p = u.permissions[k]; if (!p || !p.enabled) return;
+        const b = el('span', 'badge sec-' + k, `${t(tk)} · ${p.allGames ? t('gAll') : nfmt(p.games.length)}`);
+        b.title = p.allGames ? t('gAll') : p.games.map(gameName).join(', ') || '—'; sr.append(b);
+      });
+      if (sr.children.length) gw.append(sr);
+    }
     c3.append(gw);
     const c4 = cell(t('sub')); const s = subText(u); const sw = el('div');
     sw.append(el('div', '', s.main)); if (s.sub) sw.append(el('small', 'left ' + s.cls, s.sub)); c4.append(sw);
@@ -483,14 +496,14 @@
   }
   function syncSub() { const perm = subtype() === 'perm'; $('dateRow').classList.toggle('hidden', perm); }
   // Permissions: three independent sections (Boost, Items, Top-ups). Each: on/off + allowed games that carry that section's label.
-  const SECS = [['boost', 'secBoost', 'secBoostD'], ['items', 'secItems', 'secItemsD'], ['topups', 'secTopups', 'secTopupsD']];
+  const SECS = [['boost', 'secBoost', 'secBoostD'], ['items', 'secItems', 'secItemsD'], ['topups', 'secTopups', 'secTopupsD'], ['importer', 'secImporter', 'secImporterD']];
   let PF = {};
   function buildPerms(u) {
     const box = $('permBox'); box.textContent = ''; PF = {};
     $('legacyNote').classList.toggle('hidden', !(u && u.legacyPerms));
     SECS.forEach(([k, tk, td]) => {
-      const cur = u && u.permissions ? u.permissions[k] : { enabled: k === 'boost', games: [] };
-      PF[k] = { on: !!cur.enabled, sel: new Set(cur.games || []) };
+      const cur = u && u.permissions && u.permissions[k] ? u.permissions[k] : { enabled: k === 'boost', games: [] };
+      PF[k] = { on: !!cur.enabled, sel: new Set(cur.games || []), perDay: cur.perDay || 100, only: false };
       const fs = el('section', 'perm'); const head = el('div', 'perm-head');
       const sw = el('label', 'switch'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = PF[k].on; cb.setAttribute('aria-label', t(tk));
       sw.append(cb, el('span', '', t(tk))); head.append(sw, el('small', 'hint', t(td)));
@@ -498,9 +511,11 @@
       const tools = el('div', 'row');
       const bAll = el('button', 'btn ghost small', t('selectAll')), bNone = el('button', 'btn ghost small', t('selectNone')); bAll.type = bNone.type = 'button';
       const q = document.createElement('input'); q.type = 'search'; q.placeholder = t('gSearch'); q.setAttribute('aria-label', t('gSearch')); q.autocomplete = 'off';
+      const only = el('label', 'check only'); const ob = document.createElement('input'); ob.type = 'checkbox'; only.append(ob, el('span', '', t('onlySel')));
       const chips = el('div', 'chips scroll'); const count = el('small', 'hint'); const warn = el('small', 'hint warn');
+      const applyFilter = () => { const v = q.value.trim().toLowerCase(); chips.querySelectorAll('label').forEach((l) => l.classList.toggle('hide', (!!v && !l.dataset.q.includes(v)) || (ob.checked && !l.querySelector('input').checked))); };
       const sync = () => {
-        const n = PF[k].sel.size; warn.textContent = PF[k].on && !n ? t('noGames') : '';
+        applyFilter(); const n = PF[k].sel.size; warn.textContent = PF[k].on && !n ? t('noGames') : '';
         count.textContent = `${nfmt(n)} ${t('gSel')} · ${nfmt(chips.querySelectorAll('label:not(.hide)').length)} ${t('gShown')}`;
       };
       const add = (slug, name, legacy) => {
@@ -512,27 +527,21 @@
       S.games.filter((g) => (g.sections || ['boost']).includes(k)).forEach((g) => add(g.slug, g.name, false));
       const setAll = (v) => chips.querySelectorAll('label:not(.hide) input').forEach((c) => { c.checked = v; if (v) PF[k].sel.add(c.value); else PF[k].sel.delete(c.value); });
       bAll.onclick = () => { setAll(true); sync(); }; bNone.onclick = () => { setAll(false); sync(); };
-      q.addEventListener('input', () => { const v = q.value.trim().toLowerCase(); chips.querySelectorAll('label').forEach((l) => l.classList.toggle('hide', !!v && !l.dataset.q.includes(v))); sync(); });
+      q.addEventListener('input', sync); ob.onchange = sync;
       const showBody = () => { body.classList.toggle('hidden', !PF[k].on); fs.classList.toggle('off', !PF[k].on); sync(); };
       cb.onchange = () => { PF[k].on = cb.checked; showBody(); };
-      tools.append(bAll, bNone); body.append(tools, q, chips, count, warn); fs.append(head, body); box.append(fs); showBody();
+      tools.append(bAll, bNone, only);
+      if (k === 'importer') {
+        const f = el('div', 'field'); const lb = el('label', '', t('impPerDay')); lb.htmlFor = 'impPerDay';
+        const num = document.createElement('input'); num.id = 'impPerDay'; num.type = 'number'; num.min = '1'; num.max = '1000'; num.step = '1'; num.inputMode = 'numeric'; num.dir = 'ltr'; num.value = String(PF[k].perDay);
+        const fe = el('small', 'fe'); fe.id = 'impErr'; f.append(lb, num, fe); body.append(f);
+        num.oninput = () => { PF[k].perDay = num.value === '' ? NaN : Number(num.value); fe.textContent = ''; };
+      }
+      body.append(tools, q, chips, count, warn); fs.append(head, body); box.append(fs); showBody();
     });
-    // item importer: a switch and a daily number, no games
-    const im = u && u.permissions && u.permissions.importer ? u.permissions.importer : { enabled: false, perDay: 100 };
-    PF.importer = { on: !!im.enabled, perDay: im.perDay || 100 };
-    const fs = el('section', 'perm'); const head = el('div', 'perm-head'); const sw = el('label', 'switch');
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = PF.importer.on; cb.setAttribute('aria-label', t('secImporter'));
-    sw.append(cb, el('span', '', t('secImporter'))); head.append(sw, el('small', 'hint', t('secImporterD')));
-    const body = el('div', 'perm-body'); const f = el('div', 'field'); const lb = el('label', '', t('impPerDay')); lb.htmlFor = 'impPerDay';
-    const num = document.createElement('input'); num.id = 'impPerDay'; num.type = 'number'; num.min = '1'; num.max = '1000'; num.step = '1'; num.inputMode = 'numeric'; num.dir = 'ltr'; num.value = String(PF.importer.perDay);
-    const fe = el('small', 'fe'); fe.id = 'impErr'; f.append(lb, num, fe); body.append(f);
-    num.oninput = () => { PF.importer.perDay = num.value === '' ? NaN : Number(num.value); fe.textContent = ''; };
-    const show = () => { body.classList.toggle('hidden', !PF.importer.on); fs.classList.toggle('off', !PF.importer.on); };
-    cb.onchange = () => { PF.importer.on = cb.checked; show(); };
-    fs.append(head, body); box.append(fs); show();
   }
   function permsBody() {
-    return { ...Object.fromEntries(SECS.map(([k]) => [k, { enabled: PF[k].on, games: [...PF[k].sel] }])), importer: { enabled: PF.importer.on, perDay: PF.importer.perDay } };
+    return { ...Object.fromEntries(SECS.map(([k]) => [k, k === 'importer' ? { enabled: PF[k].on, perDay: PF[k].perDay, games: [...PF[k].sel] } : { enabled: PF[k].on, games: [...PF[k].sel] }])) };
   }
   function showForm() { if (S.view !== 'form') S.back = S.view; S.view = 'form'; render(); window.scrollTo(0, 0); }
   function closeForm() { S.view = S.back && S.back !== 'form' ? S.back : 'all'; editingId = null; render(); }
@@ -714,7 +723,7 @@
     paged(list, 'games', $('pgGames'), renderGames).forEach((g) => {
       const tr = el('tr');
       const c1 = cell(t('gName')); c1.append(el('b', '', g.name)); if (g.alias) c1.append(el('small', 'mut mono', g.alias));
-      const cs = cell(t('gSections')); const sw = el('div', 'secs'); secOf(g).forEach((k) => sw.append(el('span', 'badge sec-' + k, t({ boost: 'secBoost', items: 'secItems', topups: 'secTopups' }[k])))); if (!secOf(g).length) sw.append(el('span', 'mut', '—')); cs.append(sw);
+      const cs = cell(t('gSections')); const sw = el('div', 'secs'); secOf(g).forEach((k) => sw.append(el('span', 'badge sec-' + k, t({ boost: 'secBoost', items: 'secItems', topups: 'secTopups', importer: 'secImporter' }[k])))); if (!secOf(g).length) sw.append(el('span', 'mut', '—')); cs.append(sw);
       const c2 = cell(t('gId')); c2.append(el('span', 'mono', g.id == null ? '—' : String(g.id)));
       const c3 = cell(t('gSlug')); c3.append(el('span', 'mono', g.slug));
       const c4 = cell(t('gUsed')); c4.append(el('span', '', nfmt(used[g.slug] || 0)));
