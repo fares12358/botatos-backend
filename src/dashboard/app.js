@@ -3,6 +3,7 @@
   const DAY = 86400000;
   const T = {
     ar: {
+      secImporter: 'مستورد العناصر', secImporterD: 'يستورد عناصر لألعاب Items التي يملكها الحساب', impPerDay: 'عدد العناصر في اليوم (1 إلى 1000)', vImp: 'اكتب رقماً صحيحاً من 1 إلى 1000',
       secBoost: 'Boost', secBoostD: 'يستخدم بوت البوست في الألعاب المسموحة فقط', secItems: 'Items', secItemsD: 'يشمل التسعير التلقائي للعناصر', secTopups: 'Top-ups', secTopupsD: 'يشمل التسعير التلقائي للشحن',
       permT: 'الصلاحيات', permHint: 'كل قسم مستقل: شغّله أو أوقفه، ثم اختر الألعاب المسموحة له. القسم المقفول لا يظهر للمستخدم في الإضافة.', legacyNote: 'هذا الحساب على نظام الصلاحيات القديم. عند الحفظ تُحفظ صلاحياته بالنظام الجديد كما تراها الآن.',
       back: 'رجوع', gSections: 'الأقسام', gSecHelp: 'الأقسام التي تعمل فيها اللعبة. عند اختيار ألعاب المستخدم يظهر في كل قسم ما عليه علامته فقط.', secAll: 'كل الأقسام', secNone: 'بلا قسم',
@@ -51,6 +52,7 @@
       relOk: 'تم تسجيل الإصدار', relSame: 'الإصدار مسجّل بنفس البصمة', relExists: 'هذا الإصدار مسجّل بملفات مختلفة. احذفه أولاً أو غيّر رقم الإصدار', relBadJson: 'JSON غير صالح', relEmptyT: 'لا توجد إصدارات مسجّلة', relEmptyS: 'سجّل أول إصدار رسمي قبل تفعيل الفحص.',
     },
     en: {
+      secImporter: 'Item importer', secImporterD: 'Imports items for the Items games the account already has', impPerDay: 'Items per day (1 to 1000)', vImp: 'Enter a whole number from 1 to 1000',
       secBoost: 'Boost', secBoostD: 'May use the Boost bot, for the allowed games only', secItems: 'Items', secItemsD: 'Includes item auto pricing', secTopups: 'Top-ups', secTopupsD: 'Includes top-up auto pricing',
       permT: 'Permissions', permHint: 'Each section is independent: turn it on or off, then pick its allowed games. A section that is off does not appear for the user in the extension.', legacyNote: 'This account still has old-style permissions. Saving stores them in the new format exactly as shown.',
       back: 'Back', gSections: 'Sections', gSecHelp: 'Where this game works. When picking a user\'s games, each section shows only the games carrying its label.', secAll: 'All sections', secNone: 'No section',
@@ -515,9 +517,22 @@
       cb.onchange = () => { PF[k].on = cb.checked; showBody(); };
       tools.append(bAll, bNone); body.append(tools, q, chips, count, warn); fs.append(head, body); box.append(fs); showBody();
     });
+    // item importer: a switch and a daily number, no games
+    const im = u && u.permissions && u.permissions.importer ? u.permissions.importer : { enabled: false, perDay: 100 };
+    PF.importer = { on: !!im.enabled, perDay: im.perDay || 100 };
+    const fs = el('section', 'perm'); const head = el('div', 'perm-head'); const sw = el('label', 'switch');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = PF.importer.on; cb.setAttribute('aria-label', t('secImporter'));
+    sw.append(cb, el('span', '', t('secImporter'))); head.append(sw, el('small', 'hint', t('secImporterD')));
+    const body = el('div', 'perm-body'); const f = el('div', 'field'); const lb = el('label', '', t('impPerDay')); lb.htmlFor = 'impPerDay';
+    const num = document.createElement('input'); num.id = 'impPerDay'; num.type = 'number'; num.min = '1'; num.max = '1000'; num.step = '1'; num.inputMode = 'numeric'; num.dir = 'ltr'; num.value = String(PF.importer.perDay);
+    const fe = el('small', 'fe'); fe.id = 'impErr'; f.append(lb, num, fe); body.append(f);
+    num.oninput = () => { PF.importer.perDay = num.value === '' ? NaN : Number(num.value); fe.textContent = ''; };
+    const show = () => { body.classList.toggle('hidden', !PF.importer.on); fs.classList.toggle('off', !PF.importer.on); };
+    cb.onchange = () => { PF.importer.on = cb.checked; show(); };
+    fs.append(head, body); box.append(fs); show();
   }
   function permsBody() {
-    return Object.fromEntries(SECS.map(([k]) => [k, { enabled: PF[k].on, games: [...PF[k].sel] }]));
+    return { ...Object.fromEntries(SECS.map(([k]) => [k, { enabled: PF[k].on, games: [...PF[k].sel] }])), importer: { enabled: PF.importer.on, perDay: PF.importer.perDay } };
   }
   function showForm() { if (S.view !== 'form') S.back = S.view; S.view = 'form'; render(); window.scrollTo(0, 0); }
   function closeForm() { S.view = S.back && S.back !== 'form' ? S.back : 'all'; editingId = null; render(); }
@@ -543,6 +558,7 @@
     const pw = x.password.value; if ((!editingId || pw) && (pw.length < 8 || pw.length > 72)) bad('password', 'vPw');
     const sn = x.storeName.value.trim().replace(/\s+/g, ' '); if (sn.length < 2 || sn.length > 64) bad('storeName', 'vStore');
     if (subtype() === 'date' && !x.expiresAt.value) bad('expiresAt', 'vDate');
+    if (PF.importer.on && !(Number.isInteger(PF.importer.perDay) && PF.importer.perDay >= 1 && PF.importer.perDay <= 1000)) { $('impErr').textContent = t('vImp'); ok = false; }
     return ok;
   }
   form().addEventListener('submit', async (ev) => {

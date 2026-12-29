@@ -87,3 +87,19 @@ test('admin account: change email and password, other sessions end, env is only 
   await fresh.post('/admin/api/login').set(H).send({ email: 'new@admin.io', password: 'AdminPass123' }).expect(401);
   await fresh.post('/admin/api/login').set(H).send({ email: 'new@admin.io', password: 'BrandNewPass1' }).expect(200);
 });
+
+test('item importer permission: default off, validated, shown in profile and admin view', async () => {
+  const c = S(); const { adm, id, res } = await makeUser(c, { games: ['lol'] });
+  assert.deepEqual(res.body.user.permissions.importer, { enabled: false, perDay: 100 });
+  assert.deepEqual((await login(c).expect(200)).body.profile.permissions.importer, { enabled: false, perDay: 100 });
+  for (const bad of [{ perDay: 0 }, { perDay: 1001 }, { perDay: 2.5 }, { perDay: '50' }, { enabled: 'yes' }]) await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { importer: bad } }).expect(400);
+  const r = await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { importer: { enabled: true, perDay: 250 } } }).expect(200);
+  assert.deepEqual(r.body.user.permissions.importer, { enabled: true, perDay: 250 });
+  assert.deepEqual((await login(c).expect(200)).body.profile.permissions.importer, { enabled: true, perDay: 250 });
+  // other section edits keep it
+  await adm.patch('/admin/api/users/' + id).set(H).send({ permissions: { boost: { enabled: false } } }).expect(200);
+  assert.deepEqual((await adm.get('/admin/api/users')).body.users[0].permissions.importer, { enabled: true, perDay: 250 });
+  // old accounts: off
+  await c.store.updateUser(id, {}, { perms: '' });
+  assert.equal((await adm.get('/admin/api/users')).body.users[0].permissions.importer.enabled, false);
+});
